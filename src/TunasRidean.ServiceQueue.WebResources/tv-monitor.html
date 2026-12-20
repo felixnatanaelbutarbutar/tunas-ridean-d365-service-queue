@@ -366,7 +366,7 @@
         }
         try {
           const connection = new signalR.HubConnectionBuilder()
-            .withUrl("/hubs/queue")
+            .withUrl((TrQueueClient.apiBase || "") + "/hubs/queue")
             .withAutomaticReconnect()
             .build();
 

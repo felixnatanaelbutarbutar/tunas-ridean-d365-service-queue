@@ -38,7 +38,7 @@ builder.Services.AddSingleton<MockIdmsStore>();
 builder.Services.AddSingleton<IIdmsGateway, HybridIdmsGateway>();
 builder.Services.AddScoped<ServiceQueueManager>();
 builder.Services.AddHostedService<QueueMaintenanceHostedService>();
-builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.SetIsOriginAllowed(_ => true).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 var app = builder.Build();
 

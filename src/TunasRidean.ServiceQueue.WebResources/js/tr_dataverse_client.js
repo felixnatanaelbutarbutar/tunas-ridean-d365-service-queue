@@ -42,8 +42,22 @@
     return d.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
   }
 
+  function resolveApiBase() {
+    if (global.TR_API_BASE) return String(global.TR_API_BASE).replace(/\/+$/, "");
+    const proto = global.location && global.location.protocol;
+    const port = global.location && global.location.port;
+    // If opened directly via file:// or VS Code Live Server (5500/5501), point to the .NET Host on localhost:5000
+    if (proto === "file:" || port === "5500" || port === "5501") {
+      return "http://localhost:5000";
+    }
+    return "";
+  }
+
+  const API_BASE = resolveApiBase();
+
   async function apiFetch(path, options) {
-    const res = await fetch(path, Object.assign({
+    const url = path.startsWith("http") ? path : (API_BASE + path);
+    const res = await fetch(url, Object.assign({
       headers: { "Content-Type": "application/json" }
     }, options || {}));
 
@@ -107,6 +121,7 @@
 
   const client = {
     mode: isDynamicsMode() ? "Dynamics365" : "LocalRuntime",
+    apiBase: API_BASE,
     isDynamicsMode,
     escapeHtml,
     formatTimeWib,
