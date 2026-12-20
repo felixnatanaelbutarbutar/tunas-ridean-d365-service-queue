@@ -1,0 +1,10 @@
+**/bin
+**/obj
+.git
+.vs
+assets
+docs
+documentation
+planning
+d365-solution/dist
+src/TunasRidean.ServiceQueue.Host/App_Data

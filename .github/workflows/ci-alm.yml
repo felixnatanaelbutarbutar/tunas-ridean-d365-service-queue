@@ -1,0 +1,64 @@
+name: CI & Dynamics 365 ALM
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-test-pack:
+    name: Build .NET 8 + D365 net462 Plugins, Run xUnit Tests, & Pack D365 Solution
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore NuGet dependencies
+        run: dotnet restore TunasRidean.ServiceQueue.sln
+
+      - name: Build Solution (.NET 8 + Strong-Name Signed D365 net462 Plugins)
+        run: dotnet build TunasRidean.ServiceQueue.sln -c Release --no-restore
+
+      - name: Run Automated Integration, Concurrency & Security Tests (xUnit)
+        run: dotnet test TunasRidean.ServiceQueue.sln -c Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+
+      - name: Install Power Platform CLI (pac)
+        shell: pwsh
+        run: |
+          dotnet tool install --global Microsoft.PowerApps.CLI.Tool --version 1.44.2
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Pack Dynamics 365 Solution (Unmanaged & Managed ZIP)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "artifacts/d365-solution" | Out-Null
+          pac solution pack --zipfile "artifacts/d365-solution/TunasRideanServiceQueue.zip" --folder "d365-solution/src" --packagetype Both --clobber
+          Get-ChildItem "artifacts/d365-solution"
+
+      - name: Verify Documentation & Repository Hygiene
+        shell: pwsh
+        run: |
+          $docsCount = (Get-ChildItem "docs" -Filter "*.md" -File).Count
+          $planCount = (Get-ChildItem "planning/architect-docs-engine" -Filter "*.md" -File).Count
+          Write-Host "Canonical docs/: $docsCount (expected 21) | Companion artifacts: $planCount (expected 4)"
+          if ($docsCount -ne 21) { throw "Expected 21 canonical docs in docs/, found $docsCount" }
+          if ($planCount -ne 4) { throw "Expected 4 companion artifacts, found $planCount" }
+          if (-not (Test-Path "documentation/TunasRidean_D365_ServiceQueue_Guide.pdf")) { throw "Missing compiled PDF guide!" }
+
+      - name: Upload Dynamics 365 Solution ZIPs & Signed Plugin Assembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: tunas-ridean-d365-release-artifacts
+          path: |
+            artifacts/d365-solution/*.zip
+            src/TunasRidean.ServiceQueue.Plugins/bin/Release/net462/TunasRidean.ServiceQueue.Plugins.dll
+            src/TunasRidean.ServiceQueue.Domain/bin/Release/net462/TunasRidean.ServiceQueue.Domain.dll
+            tests/TunasRidean.ServiceQueue.Tests/TestResults/test-results.trx

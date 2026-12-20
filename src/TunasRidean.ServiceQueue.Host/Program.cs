@@ -4,6 +4,7 @@ using Microsoft.Extensions.FileProviders;
 using TunasRidean.ServiceQueue.Host.Data;
 using TunasRidean.ServiceQueue.Host.Hubs;
 using TunasRidean.ServiceQueue.Host.Jobs;
+using TunasRidean.ServiceQueue.Host.Middleware;
 using TunasRidean.ServiceQueue.Host.Services;
 using TunasRidean.ServiceQueue.MockIdmsApi.Services;
 
@@ -48,12 +49,15 @@ using (var scope = app.Services.CreateScope())
     await DbSeeder.SeedAsync(db);
 }
 
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseCors();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// Serve Dual-Mode D365 WebResources directly as static web root (single source of truth)
-var webResourcesPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "TunasRidean.ServiceQueue.WebResources"));
+// Serve Dual-Mode D365 WebResources (supports both local dev relative folder and Docker container ./WebResources)
+var containerWebResources = Path.Combine(builder.Environment.ContentRootPath, "WebResources");
+var devWebResources = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "TunasRidean.ServiceQueue.WebResources"));
+var webResourcesPath = Directory.Exists(containerWebResources) ? containerWebResources : devWebResources;
 if (Directory.Exists(webResourcesPath))
 {
     var fileProvider = new PhysicalFileProvider(webResourcesPath);

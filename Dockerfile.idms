@@ -1,0 +1,19 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY TunasRidean.ServiceQueue.snk ./
+COPY src/TunasRidean.ServiceQueue.Domain/TunasRidean.ServiceQueue.Domain.csproj src/TunasRidean.ServiceQueue.Domain/
+COPY src/TunasRidean.ServiceQueue.MockIdmsApi/TunasRidean.ServiceQueue.MockIdmsApi.csproj src/TunasRidean.ServiceQueue.MockIdmsApi/
+RUN dotnet restore src/TunasRidean.ServiceQueue.MockIdmsApi/TunasRidean.ServiceQueue.MockIdmsApi.csproj
+
+COPY src/TunasRidean.ServiceQueue.Domain/ src/TunasRidean.ServiceQueue.Domain/
+COPY src/TunasRidean.ServiceQueue.MockIdmsApi/ src/TunasRidean.ServiceQueue.MockIdmsApi/
+RUN dotnet publish src/TunasRidean.ServiceQueue.MockIdmsApi/TunasRidean.ServiceQueue.MockIdmsApi.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish ./
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "TunasRidean.ServiceQueue.MockIdmsApi.dll"]

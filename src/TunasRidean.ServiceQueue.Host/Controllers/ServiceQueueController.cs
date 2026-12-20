@@ -21,6 +21,38 @@ public class ServiceQueueController : ControllerBase
         _idms = idms;
     }
 
+    // ==================== System Health & Observability ====================
+
+    [HttpGet("health")]
+    public async Task<IActionResult> GetHealth(CancellationToken ct)
+    {
+        var dbOk = await _db.Database.CanConnectAsync(ct);
+        var localNow = _manager.LocalNow();
+        var today = localNow.Date;
+        var pendingSync = dbOk ? await _db.ServiceQueues.CountAsync(q => q.IdmsSyncStatus != IdmsSyncStatus.Synced, ct) : 0;
+        var todayTotal = dbOk ? await _db.ServiceQueues.CountAsync(q => q.QueueDate == today, ct) : 0;
+        var idmsDown = _idms.IsSimulatedDown;
+
+        var status = !dbOk ? "Unhealthy" : (idmsDown ? "Degraded" : "Healthy");
+        var payload = new
+        {
+            status,
+            service = "TunasRidean.ServiceQueue.Host",
+            version = "1.0.0",
+            correlationId = HttpContext.TraceIdentifier,
+            serverLocalTimeWib = localNow,
+            checks = new
+            {
+                database = dbOk ? "Healthy" : "Unhealthy",
+                idms = idmsDown ? "Degraded (Simulated Outage E7 - Local Fallback Active)" : "Healthy",
+                pendingIdmsSyncCount = pendingSync,
+                todayQueueCount = todayTotal
+            }
+        };
+
+        return dbOk ? Ok(payload) : StatusCode(503, payload);
+    }
+
     // ==================== D365 Custom API Equivalents ====================
 
     [HttpPost("api/d365/tr_CheckInVehicle")]

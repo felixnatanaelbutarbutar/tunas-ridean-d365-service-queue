@@ -1,5 +1,10 @@
 # Tunas Ridean - Sistem Antrian Service Bengkel (Microsoft Dynamics 365 & .NET)
 
+[![CI & Dynamics 365 ALM](https://github.com/felixnatanaelbutarbutar/tunas-ridean-d365-service-queue/actions/workflows/ci-alm.yml/badge.svg)](https://github.com/felixnatanaelbutarbutar/tunas-ridean-d365-service-queue/actions/workflows/ci-alm.yml)
+![Platform](https://img.shields.io/badge/Platform-Microsoft%20Dynamics%20365%20%7C%20.NET%208%20%26%20net462-0F3D75)
+![Tests](https://img.shields.io/badge/Tests-13%2F13%20xUnit%20Passing-15803D)
+![Docker](https://img.shields.io/badge/Docker-Multi--Service%20Compose-2496ED)
+
 Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi posisi **System Engineer .NET 365** via **PT MSBU Konsultan Indonesia**) yang dibangun native di atas **Microsoft Dynamics 365 (Dataverse, C# .NET Plugins & Custom APIs, Dual-Mode Web Resources, Solution Package)** dan **.NET 8**.
 
 > **Dokumen Lengkap Development & Panduan Pengguna (PDF - Format LaTeX Hitam-Putih dengan Daftar Isi & 16 Tangkapan Layar Lengkap):**  
@@ -14,7 +19,9 @@ Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi
 | **Platform** | Microsoft Dynamics 365 (Dataverse) + C# `.NET Framework 4.6.2` Plugins + `.NET 8 LTS` | [`TunasRidean.ServiceQueue.sln`](TunasRidean.ServiceQueue.sln) |
 | **Paket Solusi D365** | `pac solution pack` (0 warning/error) - Unmanaged & Managed `.zip` | [`d365-solution/dist/`](d365-solution/dist/) |
 | **C# Dataverse Plugins** | Strong-name signed (`.snk`), `net462` (`Microsoft.Xrm.Sdk`), 3 Custom APIs + PreUpdate | [`src/TunasRidean.ServiceQueue.Plugins/`](src/TunasRidean.ServiceQueue.Plugins/) |
-| **Automated Tests** | **12/12 Passed** (`xUnit`: E1–E11, Concurrency Lock 10 SA E6, Privasi TV, Gate Out) | [`tests/TunasRidean.ServiceQueue.Tests/`](tests/TunasRidean.ServiceQueue.Tests/) |
+| **Automated Tests** | **13/13 Passed** (`xUnit`: E1-E11, Concurrency Lock 10 SA E6, Privasi TV, Gate Out, `/health`) | [`tests/TunasRidean.ServiceQueue.Tests/`](tests/TunasRidean.ServiceQueue.Tests/) |
+| **CI/CD & Power Platform ALM** | GitHub Actions otomatis build `.NET 8` + `net462`, test, & `pac solution pack` artifacts | [`.github/workflows/ci-alm.yml`](.github/workflows/ci-alm.yml) · [`scripts/`](scripts/) |
+| **Observability & Container** | Endpoint `/health`, `X-Correlation-Id` middleware, & multi-service `docker-compose.yml` | [`docker-compose.yml`](docker-compose.yml) |
 | **Frontend Dual-Mode** | 5 layar (Portal, Security Desktop & HP, SA Console, Monitor TV x2 + TTS ID, Admin KPI) | [`src/TunasRidean.ServiceQueue.WebResources/`](src/TunasRidean.ServiceQueue.WebResources/) |
 | **Dokumentasi Lengkap** | PDF LaTeX 33+ hlm + 21 dokumen arsitektur kanonis + 4 companion handoff artifacts | [`documentation/`](documentation/) · [`docs/README.md`](docs/README.md) |
 
@@ -64,11 +71,19 @@ cd tunas-ridean-d365-service-queue
 # 2. Build seluruh solution (.NET 8 + net462 Dynamics 365 Plugins)
 dotnet build TunasRidean.ServiceQueue.sln -c Release
 
-# 3. Jalankan seluruh 12 automated tests (E1–E11, Concurrency E6, Security)
+# 3. Jalankan seluruh 13 automated tests (E1-E11, Concurrency E6, Security, Health)
 dotnet test TunasRidean.ServiceQueue.sln -c Release --verbosity normal
 
 # 4. Jalankan Local Dynamics 365 Runtime Host + Embedded Mock IDMS + 5 Web UIs + Swagger
 dotnet run --project src/TunasRidean.ServiceQueue.Host
+# atau gunakan skrip one-click reviewer:
+.\scripts\run-demo.ps1
+```
+
+Atau jalankan sebagai **2 layanan terpisah via Docker Compose** (`service-queue-host` :5000 <-> `mock-idms-api` :5100):
+
+```powershell
+docker compose up --build
 ```
 
 Akses di browser:
@@ -77,6 +92,7 @@ Akses di browser:
 - **Service Advisor Console:** `http://localhost:5000/sa-console.html`
 - **Monitor TV #1 (Depan Meja SA) & #2 (Ruang Tunggu):** `http://localhost:5000/tv-monitor.html?screen=1` & `?screen=2`
 - **Admin & Laporan KPI per SA:** `http://localhost:5000/admin-dashboard.html`
+- **System Health & Observability (`X-Correlation-Id`):** `http://localhost:5000/health`
 - **Swagger OpenAPI:** `http://localhost:5000/swagger`
 
 ---

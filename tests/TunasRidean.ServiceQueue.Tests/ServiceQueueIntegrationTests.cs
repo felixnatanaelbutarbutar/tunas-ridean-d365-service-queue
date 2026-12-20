@@ -408,6 +408,35 @@ public class ServiceQueueIntegrationTests : IDisposable
         }
     }
 
+    // TC-013: System Health & Observability Check (Healthy vs Degraded during IDMS Outage E7)
+    [Fact]
+    public async Task TC013_HealthEndpoint_ReportsHealthyAndDegradedAccurately()
+    {
+        var (db, mgr) = CreateManager();
+        using (db)
+        {
+            var controller = new TunasRidean.ServiceQueue.Host.Controllers.ServiceQueueController(mgr, db, _idmsGateway)
+            {
+                ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext
+                {
+                    HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { TraceIdentifier = "trace-health-01" }
+                }
+            };
+
+            var healthyResult = await controller.GetHealth(CancellationToken.None) as Microsoft.AspNetCore.Mvc.OkObjectResult;
+            Assert.NotNull(healthyResult);
+            var healthyJson = JsonSerializer.Serialize(healthyResult.Value);
+            Assert.Contains("\"status\":\"Healthy\"", healthyJson);
+            Assert.Contains("trace-health-01", healthyJson);
+
+            _idmsGateway.IsSimulatedDown = true;
+            var degradedResult = await controller.GetHealth(CancellationToken.None) as Microsoft.AspNetCore.Mvc.OkObjectResult;
+            Assert.NotNull(degradedResult);
+            var degradedJson = JsonSerializer.Serialize(degradedResult.Value);
+            Assert.Contains("\"status\":\"Degraded\"", degradedJson);
+        }
+    }
+
     public void Dispose()
     {
         _connection?.Dispose();
