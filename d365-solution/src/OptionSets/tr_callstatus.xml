@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="tr_callstatus" localizedName="Call Status" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames><displayname description="Call Status" languagecode="1033" /></displaynames>
+  <options>
+    <option value="100000000"><labels><label description="Waiting" languagecode="1033" /></labels></option>
+    <option value="100000001"><labels><label description="Calling" languagecode="1033" /></labels></option>
+    <option value="100000002"><labels><label description="Absent" languagecode="1033" /></labels></option>
+    <option value="100000003"><labels><label description="Serving" languagecode="1033" /></labels></option>
+    <option value="100000004"><labels><label description="Payment Call" languagecode="1033" /></labels></option>
+    <option value="100000005"><labels><label description="Ready For Gate Out" languagecode="1033" /></labels></option>
+    <option value="100000006"><labels><label description="Completed" languagecode="1033" /></labels></option>
+  </options>
+</optionset>

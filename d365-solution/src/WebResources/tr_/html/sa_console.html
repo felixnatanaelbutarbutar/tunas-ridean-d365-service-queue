@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Advisor Console — Tunas Ridean Dynamics 365</title>
+  <link rel="stylesheet" href="css/tr_theme.css" />
+  <style>
+    .sa-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1024px) { .sa-layout { grid-template-columns: 1fr; } }
+    .queue-row {
+      border: 1px solid var(--tr-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .queue-row:hover { border-color: var(--tr-primary); background: #F8FAFC; }
+    .queue-row.selected { border: 2px solid var(--tr-primary); background: #EFF6FF; }
+    .queue-row.booking-strip { border-left: 5px solid var(--tr-booking); }
+    .queue-row.nonbooking-strip { border-left: 5px solid var(--tr-nonbooking); }
+    .kv-grid { display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: 13px; }
+    .kv-label { color: var(--tr-muted); font-weight: 600; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .qr-card {
+      margin-top: 12px;
+      padding: 14px;
+      border: 2px solid var(--tr-success);
+      border-radius: 8px;
+      background: #F0FDF4;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-logo">D365 SA</span>
+      <div>
+        <h1>Backend Service Advisor Console</h1>
+        <div class="topbar-sub">Penerimaan Kendaraan, Prioritas Booking, &amp; Detail IDMS</div>
+      </div>
+    </div>
+    <nav class="topbar-nav" aria-label="Navigasi">
+      <a class="nav-link" href="index.html">Portal</a>
+      <a class="nav-link" href="security-mobile.html">Security Mobile</a>
+      <a class="nav-link active" href="sa-console.html">SA Console</a>
+      <a class="nav-link" href="tv-monitor.html" target="_blank">Monitor TV</a>
+      <a class="nav-link" href="admin-dashboard.html">Admin &amp; KPI</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- SA LOGIN / ACTIVE PROFILE BAR -->
+    <section class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <label for="saSelector" style="font-weight:700; font-size:14px;">Login Service Advisor:</label>
+        <select id="saSelector" class="select" style="width:auto; min-width:280px;"></select>
+        <span id="saRestrictionBadge"></span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="callNextBtn" type="button" class="btn btn-accent btn-lg">Panggil Berikutnya (Prioritas Booking)</button>
+        <button id="refreshBtn" type="button" class="btn btn-outline">Muat Ulang</button>
+      </div>
+    </section>
+
+    <div id="saAlert" role="alert" aria-live="assertive" style="display:none;"></div>
+
+    <div class="sa-layout">
+      <!-- LEFT COLUMN: QUEUE DASHBOARD (BOOKING ON TOP) -->
+      <section class="card">
+        <div class="card-title">
+          <span>Daftar Antrian Hari Ini</span>
+          <span class="muted" id="queueSummaryText">0 antrian</span>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-filter="active">Aktif &amp; Menunggu</button>
+          <button class="tab-btn" data-filter="inservice">Sedang Dilayani / Finish</button>
+          <button class="tab-btn" data-filter="closed">Selesai / Gate Out / Batal</button>
+        </div>
+
+        <div id="queueListContainer"></div>
+      </section>
+
+      <!-- RIGHT COLUMN: SELECTED QUEUE DETAIL (IDMS BACKEND DATA + ACTIONS + INLINE FORMS) -->
+      <section class="card" id="detailPanel">
+        <h2 class="card-title">Detail Antrian &amp; Data Kendaraan IDMS</h2>
+        <div class="muted">Pilih salah satu nomor antrian di sebelah kiri atau klik <strong>Panggil Berikutnya</strong> untuk mulai melayani.</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/tr_dataverse_client.js"></script>
+  <script>
+    (function () {
+      const E = TrQueueClient.escapeHtml;
+      let advisors = [];
+      let queues = [];
+      let selectedQueueId = null;
+      let currentFilter = "active";
+
+      function getSelectedSa() {
+        const id = document.getElementById("saSelector").value;
+        return advisors.find(a => a.id === id) || null;
+      }
+
+      function showAlert(type, html) {
+        const el = document.getElementById("saAlert");
+        el.className = "alert alert-" + type;
+        el.innerHTML = html;
+        el.style.display = "block";
+      }
+
+      function updateSaBadge() {
+        const sa = getSelectedSa();
+        const el = document.getElementById("saRestrictionBadge");
+        if (!sa) { el.innerHTML = ""; return; }
+        el.innerHTML = sa.isBookingOnly
+          ? `<span class="badge badge-booking">Meja ${sa.counterNumber} — KHUSUS BOOKING (Hanya dapat memanggil B-xxx)</span>`
+          : `<span class="badge badge-primary">Meja ${sa.counterNumber} — Booking &amp; Non-Booking (Prioritas Booking)</span>`;
+      }
+
+      document.getElementById("saSelector").addEventListener("change", () => {
+        updateSaBadge();
+        renderDetail();
+      });
+
+      document.querySelectorAll(".tab-btn[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn[data-filter]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.dataset.filter;
+          renderQueueList();
+        });
+      });
+
+      async function loadData() {
+        const [saList, qList] = await Promise.all([
+          TrQueueClient.getAdvisors("TR-JKT01"),
+          TrQueueClient.getTodayQueues("TR-JKT01")
+        ]);
+        const prevSaId = document.getElementById("saSelector").value;
+        advisors = saList.filter(a => a.isActive);
+        queues = qList;
+
+        const sel = document.getElementById("saSelector");
+        sel.innerHTML = advisors.map(a =>
+          `<option value="${a.id}">Meja ${a.counterNumber} — ${E(a.name)} (${E(a.saCode)})${a.isBookingOnly ? " [Khusus Booking]" : ""}</option>`
+        ).join("");
+        if (prevSaId && advisors.some(a => a.id === prevSaId)) sel.value = prevSaId;
+        updateSaBadge();
+
+        if (!selectedQueueId && queues.length > 0) selectedQueueId = queues[0].id;
+        renderQueueList();
+        renderDetail();
+      }
+
+      function renderQueueList() {
+        const container = document.getElementById("queueListContainer");
+        let filtered = queues;
+        if (currentFilter === "active") {
+          filtered = queues.filter(q => q.queueStatus === "CheckIn");
+        } else if (currentFilter === "inservice") {
+          filtered = queues.filter(q => q.queueStatus === "OnProgress" || q.queueStatus === "Finish");
+        } else {
+          filtered = queues.filter(q => q.queueStatus === "GateOut" || q.queueStatus === "NoShow" || q.queueStatus === "Cancelled");
+        }
+
+        // Booking ALWAYS prioritized on top (Note #1)
+        filtered.sort((a, b) => {
+          const ta = a.queueType === "Booking" ? 0 : 1;
+          const tb = b.queueType === "Booking" ? 0 : 1;
+          if (ta !== tb) return ta - tb;
+          return new Date(a.checkInTime) - new Date(b.checkInTime);
+        });
+
+        document.getElementById("queueSummaryText").textContent = `${filtered.length} tampil / ${queues.length} total hari ini`;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="muted" style="padding:12px 0;">Tidak ada antrian pada kategori ini.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(q => {
+          const isBooking = q.queueType === "Booking";
+          const isSel = q.id === selectedQueueId;
+          return `
+            <div class="queue-row ${isBooking ? "booking-strip" : "nonbooking-strip"} ${isSel ? "selected" : ""}"
+                 tabindex="0" role="button" onclick="window.__selectQueue('${q.id}')">
+              <div>
+                <div>
+                  <strong class="mono" style="font-size:18px; color:var(--tr-primary);">${E(q.queueNumber)}</strong>
+                  <span class="mono" style="margin-left:8px; font-weight:700;">${E(q.plateNumber)}</span>
+                  ${q.isNewCustomer ? `<span class="badge badge-warning">Customer Baru</span>` : ""}
+                  ${q.isUnverified ? `<span class="badge badge-warning">IDMS Pending</span>` : ""}
+                </div>
+                <div class="muted" style="margin-top:3px;">
+                  ${E(q.customerName || "Belum ada nama")} • ${E(q.customerType)} • Masuk ${TrQueueClient.formatTimeWib(q.checkInTime)}
+                  ${q.serviceAdvisorName ? ` • <strong>${E(q.serviceAdvisorName)} (Meja ${q.counterNumber})</strong>` : ""}
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div><span class="badge ${isBooking ? "badge-booking" : "badge-nonbooking"}">${E(q.queueType)}</span></div>
+                <div style="margin-top:4px;"><span class="badge badge-primary">${E(q.queueStatus)} / ${E(q.callStatus)}</span></div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      window.__selectQueue = function (id) {
+        selectedQueueId = id;
+        renderQueueList();
+        renderDetail();
+      };
+
+      function renderDetail() {
+        const panel = document.getElementById("detailPanel");
+        const q = queues.find(x => x.id === selectedQueueId);
+        const sa = getSelectedSa();
+        if (!q) {
+          panel.innerHTML = `<h2 class="card-title">Detail Antrian &amp; Data Kendaraan IDMS</h2><div class="muted">Pilih nomor antrian di daftar sebelah kiri.</div>`;
+          return;
+        }
+
+        const canEditPlate = q.queueStatus === "CheckIn" && q.callStatus === "Waiting";
+        const otherAdvisors = advisors.filter(a => a.id !== q.serviceAdvisorId);
+
+        let actionButtons = "";
+        if (q.queueStatus === "CheckIn") {
+          if (q.callStatus === "Waiting") {
+            actionButtons += `<button class="btn btn-accent" onclick="window.__callSpecific('${q.id}')">Panggil Nomor Ini</button>`;
+          } else {
+            actionButtons += `<button class="btn btn-warning" onclick="window.__recall('${q.id}')">Panggil Ulang (${q.recallCount}x)</button>`;
+            actionButtons += `<button class="btn btn-success" onclick="window.__startService('${q.id}')">Mulai Layani (On Progress)</button>`;
+            if (q.callStatus === "Calling") {
+              actionButtons += `<button class="btn btn-outline" onclick="window.__markAbsent('${q.id}')">Tidak Hadir (E5)</button>`;
+            }
+          }
+          actionButtons += `<button class="btn btn-outline" style="color:var(--tr-danger);" onclick="window.__cancelQueue('${q.id}')">Batal</button>`;
+        } else if (q.queueStatus === "OnProgress") {
+          actionButtons += `<button class="btn btn-success" onclick="window.__finishService('${q.id}')">Selesai Pekerjaan (Finish)</button>`;
+        } else if (q.queueStatus === "Finish") {
+          actionButtons += `<button class="btn btn-accent" onclick="window.__counterCall('${q.id}')">Counter Call (Panggil Pembayaran)</button>`;
+          if (!q.isPaid && q.customerType === "Retail") {
+            actionButtons += `<button class="btn btn-success" onclick="window.__markPaid('${q.id}')">Konfirmasi Lunas &amp; Buat QR Gate Pass</button>`;
+          }
+        }
+
+        panel.innerHTML = `
+          <div class="card-title">
+            <span><span class="mono" style="font-size:22px;">${E(q.queueNumber)}</span> — <span class="mono">${E(q.plateNumber)}</span></span>
+            <span class="badge ${q.queueType === "Booking" ? "badge-booking" : "badge-nonbooking"}">${E(q.queueType)}</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+            <span class="badge badge-primary">Status: ${E(q.queueStatus)}</span>
+            <span class="badge badge-primary">Sub-Status: ${E(q.callStatus)}</span>
+            <span class="badge ${q.customerType === "Fleet" ? "badge-success" : "badge-nonbooking"}">Tipe: ${E(q.customerType)}</span>
+            <span class="badge ${q.idmsSyncStatus === "Synced" ? "badge-success" : "badge-warning"}">IDMS Sync: ${E(q.idmsSyncStatus)}</span>
+            ${q.isPaid ? `<span class="badge badge-success">LUNAS</span>` : ""}
+          </div>
+
+          <div class="action-bar">${actionButtons || `<span class="muted">Antrian telah ditutup (${E(q.queueStatus)}).</span>`}</div>
+
+          ${q.customerType === "Fleet" && q.queueStatus === "Finish" ? `
+            <div class="alert alert-success" style="margin-top:12px;">
+              <strong>Kebijakan Fleet:</strong> Customer Fleet dapat langsung keluar melalui Gate Out Security (input nomor polisi) tanpa wajib lunas / QR.
+            </div>` : ""}
+
+          ${q.gatePassQrCode ? `
+            <div class="qr-card">
+              <div style="font-weight:800; color:var(--tr-success); margin-bottom:8px;">QR GATE PASS — CUSTOMER RETAIL LUNAS</div>
+              <div>${TrQueueClient.renderQrSvg(q.gatePassQrCode, 150)}</div>
+              <div class="mono" style="font-size:12px; margin-top:6px; word-break:break-all;">${E(q.gatePassQrCode)}</div>
+              <div style="margin-top:8px; display:flex; gap:8px; justify-content:center;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText('${E(q.gatePassQrCode)}')">Salin Token QR</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak QR Gate Pass</button>
+              </div>
+            </div>` : ""}
+
+          <hr style="border:none; border-top:1px solid var(--tr-border); margin:16px 0;" />
+
+          <h3 style="margin:0 0 8px; font-size:14px; color:var(--tr-primary-dark);">Detail Kendaraan &amp; Pelanggan (IDMS Backend-Only)</h3>
+          <div class="kv-grid">
+            <div class="kv-label">Nama Customer</div><div><strong>${E(q.customerName || "-")}</strong></div>
+            <div class="kv-label">No. Telepon</div><div>${E(q.customerPhone || "-")}</div>
+            <div class="kv-label">Model Kendaraan</div><div>${E(q.vehicleModel || "-")} (${E(q.vehicleColor || "-")})</div>
+            <div class="kv-label">VIN / No. Rangka</div><div class="mono">${E(q.vin || "-")}</div>
+            <div class="kv-label">No. Reservasi IDMS</div><div class="mono">${E(q.idmsReservationNo || "-")}</div>
+            <div class="kv-label">No. PKB / Work Order</div><div class="mono">${E(q.idmsWorkOrderNo || "-")}</div>
+            <div class="kv-label">IDMS Service Queue</div><div class="mono">${E(q.idmsServiceQueueId || "-")}</div>
+            <div class="kv-label">Service Advisor</div><div>${q.serviceAdvisorName ? `${E(q.serviceAdvisorName)} (Meja ${q.counterNumber})` : "-"}</div>
+            <div class="kv-label">Waktu Tunggu (KPI)</div><div>${q.waitTimeMinutes != null ? q.waitTimeMinutes + " menit" : "-"}</div>
+            <div class="kv-label">Durasi Layanan (KPI)</div><div>${q.serviceDurationMinutes != null ? q.serviceDurationMinutes + " menit" : "-"}</div>
+          </div>
+
+          ${canEditPlate ? `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--tr-border);">
+              <h3 style="margin:0 0 6px; font-size:14px;">Koreksi Nomor Polisi Pra-Panggil (E4)</h3>
+              <div style="display:flex; gap:8px;">
+                <input id="saEditPlateInput" class="input input-mono" value="${E(q.plateNumber)}" aria-label="Edit nomor polisi" />
+                <button type="button" class="btn btn-outline" onclick="window.__saSavePlate('${q.id}')">Simpan Nopol</button>
+              </div>
+            </div>` : ""}
+
+          ${q.isNewCustomer ? `
+            <div style="margin-top:14px; padding:12px; background:var(--tr-warning-bg); border:1px solid #FCD34D; border-radius:8px;">
+              <h3 style="margin:0 0 8px; font-size:14px; color:#78350F;">Lengkapi Data Customer Baru (E1)</h3>
+              <div class="grid-2">
+                <div class="field"><label for="ncName">Nama Customer</label><input id="ncName" class="input" value="${E(q.customerName === "Customer Baru" ? "" : q.customerName)}" placeholder="Nama lengkap" /></div>
+                <div class="field"><label for="ncPhone">No. HP</label><input id="ncPhone" class="input" value="${E(q.customerPhone || "")}" placeholder="0812-xxxx-xxxx" /></div>
+                <div class="field"><label for="ncModel">Model Kendaraan</label><input id="ncModel" class="input" value="${E(q.vehicleModel || "")}" placeholder="Toyota Avanza..." /></div>
+                <div class="field"><label for="ncColor">Warna</label><input id="ncColor" class="input" value="${E(q.vehicleColor || "")}" placeholder="Hitam / Putih" /></div>
+              </div>
+              <div class="field">
+                <label for="ncType">Tipe Customer</label>
+                <select id="ncType" class="select">
+                  <option value="Retail" ${q.customerType === "Retail" ? "selected" : ""}>Retail (Wajib Lunas + QR Gate Out)</option>
+                  <option value="Fleet" ${q.customerType === "Fleet" ? "selected" : ""}>Fleet (Boleh Gate Out Tanpa Lunas)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.__saveNewCustomer('${q.id}')">Simpan Data Customer Baru</button>
+            </div>` : ""}
+
+          ${(q.queueStatus === "CheckIn" || q.queueStatus === "OnProgress") && otherAdvisors.length > 0 ? `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--tr-border);">
+              <h3 style="margin:0 0 6px; font-size:14px;">Transfer ke Service Advisor Lain (E8)</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="transferSaSelect" class="select" style="flex:1; min-width:200px;">
+                  ${otherAdvisors.map(a => `<option value="${a.id}">Meja ${a.counterNumber} — ${E(a.name)}${a.isBookingOnly ? " [Khusus Booking]" : ""}</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-outline" onclick="window.__transferSa('${q.id}')">Transfer SA</button>
+              </div>
+            </div>` : ""}
+        `;
+      }
+
+      // Button Handlers
+      document.getElementById("callNextBtn").addEventListener("click", async () => {
+        const sa = getSelectedSa();
+        if (!sa) return;
+        const btn = document.getElementById("callNextBtn");
+        btn.disabled = true;
+        try {
+          const res = await TrQueueClient.callNextQueue(sa.id, null);
+          selectedQueueId = res.queue.id;
+          showAlert("success", `<strong>Memanggil ${E(res.queue.queueNumber)} (${E(res.queue.plateNumber)})</strong> ke Meja ${sa.counterNumber}.<br/>Suara TV: <em>"${E(res.announcement.spokenText)}"</em>`);
+          await loadData();
+        } catch (err) {
+          showAlert("danger", E(err.message));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      window.__callSpecific = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const res = await TrQueueClient.callNextQueue(sa.id, id);
+          showAlert("success", `<strong>Memanggil ${E(res.queue.queueNumber)}</strong> -> <em>"${E(res.announcement.spokenText)}"</em>`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__recall = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const res = await TrQueueClient.recallQueue(id, sa.id);
+          showAlert("info", `<strong>Panggil Ulang ${E(res.queue.queueNumber)} (ke-${res.queue.recallCount}):</strong> <em>"${E(res.announcement.spokenText)}"</em>`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__markAbsent = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const q = await TrQueueClient.markAbsent(id, sa?.name || "SA");
+          showAlert("warning", `Antrian <strong>${E(q.queueNumber)}</strong> ditandai Tidak Hadir (E5) — tetap bisa dipanggil ulang s/d jam tutup bengkel.`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__startService = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const q = await TrQueueClient.startService(id, sa?.id);
+          showAlert("success", `Antrian <strong>${E(q.queueNumber)}</strong> mulai dilayani (Status: <strong>On Progress</strong>, PKB: <span class="mono">${E(q.idmsWorkOrderNo)}</span>, Waktu Tunggu: ${q.waitTimeMinutes} menit).`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__finishService = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const q = await TrQueueClient.finishService(id, sa?.name || "SA");
+          showAlert("success", `Pekerjaan <strong>${E(q.queueNumber)}</strong> selesai (Status: <strong>Finish</strong>, Durasi Layanan: ${q.serviceDurationMinutes} menit). Klik Counter Call untuk memanggil pembayaran.`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__counterCall = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const res = await TrQueueClient.counterCall(id, sa?.name || "SA");
+          showAlert("info", `<strong>Counter Call Pembayaran (${E(res.queue.queueNumber)}):</strong> <em>"${E(res.announcement.spokenText)}"</em>`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__markPaid = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          const q = await TrQueueClient.markPaid(id, sa?.name || "Kasir/SA");
+          showAlert("success", `Pembayaran <strong>${E(q.queueNumber)}</strong> LUNAS! QR Gate Pass siap di-scan oleh Security di menu Gate Out.`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__saSavePlate = async (id) => {
+        const sa = getSelectedSa();
+        const val = document.getElementById("saEditPlateInput").value.trim();
+        try {
+          const q = await TrQueueClient.editPlate(id, val, sa?.name || "SA");
+          showAlert("success", `Nomor polisi diperbarui menjadi <strong class="mono">${E(q.plateNumber)}</strong> (tercatat di Audit Log).`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__saveNewCustomer = async (id) => {
+        const sa = getSelectedSa();
+        try {
+          await TrQueueClient.completeCustomer(id, {
+            customerName: document.getElementById("ncName").value,
+            customerPhone: document.getElementById("ncPhone").value,
+            vehicleModel: document.getElementById("ncModel").value,
+            vehicleColor: document.getElementById("ncColor").value,
+            customerType: document.getElementById("ncType").value,
+            actorName: sa?.name || "SA"
+          });
+          showAlert("success", "Data Customer Baru (E1) berhasil disimpan.");
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__transferSa = async (id) => {
+        const sa = getSelectedSa();
+        const targetId = document.getElementById("transferSaSelect").value;
+        try {
+          const q = await TrQueueClient.transferSa(id, targetId, sa?.name || "SA", "Transfer dari SA Console");
+          showAlert("success", `Antrian <strong>${E(q.queueNumber)}</strong> berhasil ditransfer ke <strong>${E(q.serviceAdvisorName)} (Meja ${q.counterNumber})</strong>.`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      window.__cancelQueue = async (id) => {
+        if (!confirm("Batalkan antrian ini?")) return;
+        const sa = getSelectedSa();
+        try {
+          const q = await TrQueueClient.cancelQueue(id, sa?.name || "SA", "Dibatalkan oleh SA");
+          showAlert("warning", `Antrian <strong>${E(q.queueNumber)}</strong> dibatalkan.`);
+          await loadData();
+        } catch (err) { showAlert("danger", E(err.message)); }
+      };
+
+      document.getElementById("refreshBtn").addEventListener("click", loadData);
+      loadData();
+      setInterval(loadData, 6000);
+    })();
+  </script>
+</body>
+</html>

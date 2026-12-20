@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="tr_queuestatus" localizedName="Queue Status" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames><displayname description="Queue Status" languagecode="1033" /></displaynames>
+  <options>
+    <option value="100000000"><labels><label description="Check In" languagecode="1033" /></labels></option>
+    <option value="100000001"><labels><label description="On Progress" languagecode="1033" /></labels></option>
+    <option value="100000002"><labels><label description="Finish" languagecode="1033" /></labels></option>
+    <option value="100000003"><labels><label description="Gate Out" languagecode="1033" /></labels></option>
+    <option value="100000004"><labels><label description="No Show" languagecode="1033" /></labels></option>
+    <option value="100000005"><labels><label description="Cancelled" languagecode="1033" /></labels></option>
+  </options>
+</optionset>

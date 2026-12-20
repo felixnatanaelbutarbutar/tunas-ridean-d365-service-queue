@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin &amp; Kepala Bengkel — KPI, Master &amp; Config | Tunas Ridean</title>
+  <link rel="stylesheet" href="css/tr_theme.css" />
+  <style>
+    .stat-card { background: #FFFFFF; border: 1px solid var(--tr-border); border-radius: 8px; padding: 14px; }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--tr-muted); text-transform: uppercase; }
+    .stat-val { font-size: 28px; font-weight: 900; color: var(--tr-primary-dark); font-family: var(--tr-mono); margin-top: 4px; }
+    .bar-track { background: #E2E8F0; border-radius: 4px; height: 14px; overflow: hidden; min-width: 100px; }
+    .bar-fill-wait { background: var(--tr-booking); height: 100%; }
+    .bar-fill-svc { background: var(--tr-primary); height: 100%; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-logo">ADMIN</span>
+      <div>
+        <h1>Portal Admin &amp; Kepala Bengkel</h1>
+        <div class="topbar-sub">Master Cabang, Service Advisor, Laporan KPI per SA, Audit Log, &amp; IDMS Sync</div>
+      </div>
+    </div>
+    <nav class="topbar-nav" aria-label="Navigasi">
+      <a class="nav-link" href="index.html">Portal</a>
+      <a class="nav-link" href="security-mobile.html">Security Mobile</a>
+      <a class="nav-link" href="sa-console.html">SA Console</a>
+      <a class="nav-link" href="tv-monitor.html" target="_blank">Monitor TV</a>
+      <a class="nav-link active" href="admin-dashboard.html">Admin &amp; KPI</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="adminAlert" role="alert" aria-live="polite" style="display:none;"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="kpi">Laporan KPI per SA</button>
+      <button class="tab-btn" data-tab="sa">Master SA &amp; Counter</button>
+      <button class="tab-btn" data-tab="config">Konfigurasi Cabang &amp; Suara</button>
+      <button class="tab-btn" data-tab="audit">Audit Log (E4 / E8)</button>
+      <button class="tab-btn" data-tab="idms">IDMS Sync &amp; Scheduled Jobs (E5 / E7 / E9)</button>
+    </div>
+
+    <!-- TAB 1: KPI REPORTS -->
+    <section id="tab-kpi">
+      <div class="grid-4" id="kpiSummaryCards" style="margin-bottom:16px;"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>KPI Waktu Tunggu &amp; Waktu Layanan per Service Advisor (Catatan #14)</span>
+          <div style="display:flex; gap:8px;">
+            <button id="exportCsvBtn" type="button" class="btn btn-outline btn-sm">Export CSV</button>
+            <button id="refreshKpiBtn" type="button" class="btn btn-primary btn-sm">Muat Ulang</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SA / Meja</th>
+                <th>Khusus Booking</th>
+                <th>Total Ditangani</th>
+                <th>Booking / Non-B</th>
+                <th>Selesai / Gate Out</th>
+                <th>No Show</th>
+                <th>Rata-rata Tunggu (mnt)</th>
+                <th>Rata-rata Layanan (mnt)</th>
+              </tr>
+            </thead>
+            <tbody id="kpiSaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MASTER SA & COUNTER -->
+    <section id="tab-sa" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Daftar Service Advisor &amp; Meja</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Kode</th><th>Nama SA</th><th>Meja</th><th>Khusus Booking</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="saTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Tambah / Ubah Service Advisor</h2>
+          <form id="saForm">
+            <input type="hidden" id="saId" />
+            <div class="field"><label for="saCode">Kode SA</label><input id="saCode" class="input input-mono" placeholder="SA-05" required /></div>
+            <div class="field"><label for="saName">Nama Lengkap</label><input id="saName" class="input" placeholder="Bambang Sutrisno" required /></div>
+            <div class="field"><label for="saEmail">Email (D365 User)</label><input id="saEmail" class="input" placeholder="sa@tunasridean.co.id" /></div>
+            <div class="field"><label for="saCounter">Nomor Meja / Counter</label><input id="saCounter" type="number" min="1" class="input" value="5" required /></div>
+            <div class="field">
+              <label><input id="saBookingOnly" type="checkbox" /> <strong>Khusus Booking</strong> (Hanya boleh memanggil antrian Booking B-xxx)</label>
+            </div>
+            <div class="field">
+              <label><input id="saActive" type="checkbox" checked /> Aktif</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Service Advisor</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BRANCH & TTS CONFIG -->
+    <section id="tab-config" style="display:none;" class="card">
+      <h2 class="card-title">Master Cabang, Toleransi Booking (E2), Jam Tutup (E5), &amp; Setting Suara TTS</h2>
+      <form id="configForm">
+        <div class="grid-2">
+          <div class="field"><label for="cfgCode">Kode Cabang</label><input id="cfgCode" class="input input-mono" readonly /></div>
+          <div class="field"><label for="cfgName">Nama Cabang</label><input id="cfgName" class="input" required /></div>
+          <div class="field">
+            <label for="cfgTolerance">Toleransi Booking dalam Hari (0 = Tanpa Batas, 1–7 = ±N Hari — Catatan #2)</label>
+            <input id="cfgTolerance" type="number" min="0" max="7" class="input" required />
+          </div>
+          <div class="field">
+            <label for="cfgClosing">Jam Tutup Bengkel WIB (HH:mm — Auto No Show E5)</label>
+            <input id="cfgClosing" class="input input-mono" placeholder="17:00" required />
+          </div>
+          <div class="field"><label for="cfgMonitors">Jumlah Monitor TV</label><input id="cfgMonitors" type="number" min="1" max="10" class="input" required /></div>
+          <div class="field"><label for="cfgRate">Kecepatan Suara TTS (0.5 – 1.5)</label><input id="cfgRate" type="number" step="0.05" min="0.5" max="1.5" class="input" required /></div>
+        </div>
+        <div class="field">
+          <label for="cfgCallTpl">Template Suara Panggilan SA (Placeholder: {QueueSpoken}, {PlateSpoken}, {CounterNumber})</label>
+          <input id="cfgCallTpl" class="input" required />
+        </div>
+        <div class="field">
+          <label for="cfgPayTpl">Template Suara Counter Call Pembayaran</label>
+          <input id="cfgPayTpl" class="input" required />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Simpan Konfigurasi Cabang</button>
+          <button id="testTtsBtn" type="button" class="btn btn-outline">Uji Suara TTS Bahasa Indonesia</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 4: AUDIT LOG -->
+    <section id="tab-audit" style="display:none;" class="card">
+      <div class="card-title">
+        <span>Audit Log Sistem (Edit Nopol E4, Transfer SA E8, Gate Out, Jobs)</span>
+        <button id="refreshAuditBtn" type="button" class="btn btn-outline btn-sm">Muat Ulang</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Waktu WIB</th><th>No. Antrian</th><th>Aksi</th><th>Nilai Lama</th><th>Nilai Baru</th><th>Aktor</th><th>Catatan</th></tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: IDMS SYNC & SCHEDULED JOBS -->
+    <section id="tab-idms" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Simulasi Gangguan IDMS (Edge Case E7)</h2>
+          <p class="muted">Aktifkan simulasi IDMS DOWN untuk menguji ketahanan Check-In lokal (<em>Belum Terverifikasi / PendingSync</em>), lalu nyalakan kembali untuk menguji sinkronisasi ulang otomatis.</p>
+          <div id="idmsStatusText" style="margin-bottom:12px;"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnIdmsDown" type="button" class="btn btn-accent">Simulasikan IDMS DOWN</button>
+            <button id="btnIdmsOnline" type="button" class="btn btn-success">Pulihkan IDMS ONLINE</button>
+            <button id="btnRunRetry" type="button" class="btn btn-primary">Jalankan IdmsRetrySyncJob Sekarang</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Trigger Manual Scheduled Jobs (E5 &amp; E9)</h2>
+          <p class="muted">Job otomatis berjalan tiap menit (jam tutup 17:00) dan pukul 00:00 WIB. Gunakan tombol ini untuk demonstrasi instan.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnRunNoShow" type="button" class="btn btn-warning">Jalankan Auto No-Show 17:00 (E5)</button>
+            <button id="btnRunDailyReset" type="button" class="btn btn-outline" style="color:var(--tr-danger);">Jalankan Reset Harian 00:00 (E9)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Data Service Queue yang Diterima Mock IDMS API</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>IDMS Queue ID</th><th>No. Antrian</th><th>Tipe</th><th>Nopol</th><th>SA / Meja</th><th>Status</th><th>No. PKB</th><th>Terakhir Sync</th></tr>
+            </thead>
+            <tbody id="idmsSyncedBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/tr_dataverse_client.js"></script>
+  <script>
+    (function () {
+      const E = TrQueueClient.escapeHtml;
+      let latestKpi = null;
+
+      function showAlert(type, msg) {
+        const el = document.getElementById("adminAlert");
+        el.className = "alert alert-" + type;
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["kpi", "sa", "config", "audit", "idms"].forEach(t => {
+            document.getElementById("tab-" + t).style.display = btn.dataset.tab === t ? "block" : "none";
+          });
+          refreshAll();
+        });
+      });
+
+      async function loadKpi() {
+        const kpi = await TrQueueClient.getKpi("TR-JKT01");
+        latestKpi = kpi;
+        document.getElementById("kpiSummaryCards").innerHTML = [
+          ["Total Antrian Hari Ini", kpi.totalQueues],
+          ["Booking / Non-Booking", `${kpi.bookingCount} / ${kpi.nonBookingCount}`],
+          ["Rata-rata Waktu Tunggu", `${kpi.averageWaitTimeMinutes} mnt`],
+          ["Rata-rata Waktu Layanan", `${kpi.averageServiceDurationMinutes} mnt`],
+          ["Menunggu / On Progress", `${kpi.waitingCount} / ${kpi.onProgressCount}`],
+          ["Finish / Gate Out", `${kpi.finishCount} / ${kpi.gateOutCount}`],
+          ["No Show / Batal", `${kpi.noShowCount} / ${kpi.cancelledCount}`],
+          ["Customer Baru / Pending Sync", `${kpi.newCustomerCount} / ${kpi.pendingIdmsSyncCount}`]
+        ].map(([lbl, val]) => `<div class="stat-card"><div class="stat-label">${E(lbl)}</div><div class="stat-val">${E(val)}</div></div>`).join("");
+
+        const maxWait = Math.max(10, ...kpi.perServiceAdvisor.map(x => x.averageWaitTimeMinutes || 0));
+        const maxSvc = Math.max(10, ...kpi.perServiceAdvisor.map(x => x.averageServiceDurationMinutes || 0));
+
+        document.getElementById("kpiSaBody").innerHTML = kpi.perServiceAdvisor.map(sa => `
+          <tr>
+            <td><strong>${E(sa.serviceAdvisorName)}</strong> <span class="muted">(${E(sa.saCode)} • Meja ${sa.counterNumber})</span></td>
+            <td>${sa.isBookingOnly ? `<span class="badge badge-booking">Ya</span>` : `<span class="muted">Tidak</span>`}</td>
+            <td class="mono"><strong>${sa.totalHandled}</strong></td>
+            <td class="mono">${sa.bookingHandled} / ${sa.nonBookingHandled}</td>
+            <td class="mono">${sa.completedCount}</td>
+            <td class="mono">${sa.noShowCount}</td>
+            <td>
+              <div class="mono">${sa.averageWaitTimeMinutes} mnt</div>
+              <div class="bar-track"><div class="bar-fill-wait" style="width:${Math.min(100, (sa.averageWaitTimeMinutes / maxWait) * 100)}%"></div></div>
+            </td>
+            <td>
+              <div class="mono">${sa.averageServiceDurationMinutes} mnt</div>
+              <div class="bar-track"><div class="bar-fill-svc" style="width:${Math.min(100, (sa.averageServiceDurationMinutes / maxSvc) * 100)}%"></div></div>
+            </td>
+          </tr>`).join("");
+      }
+
+      async function loadAdvisors() {
+        const list = await TrQueueClient.getAdvisors("TR-JKT01");
+        document.getElementById("saTableBody").innerHTML = list.map(a => `
+          <tr>
+            <td class="mono"><strong>${E(a.saCode)}</strong></td>
+            <td>${E(a.name)}</td>
+            <td class="mono">Meja ${a.counterNumber}</td>
+            <td>${a.isBookingOnly ? `<span class="badge badge-booking">Khusus Booking</span>` : `<span class="badge badge-nonbooking">Semua</span>`}</td>
+            <td>${a.isActive ? `<span class="badge badge-success">Aktif</span>` : `<span class="badge badge-danger">Non-Aktif</span>`}</td>
+            <td><button type="button" class="btn btn-outline btn-sm" onclick='window.__editSa(${JSON.stringify(a).replace(/'/g, "&apos;")})'>Edit</button></td>
+          </tr>`).join("");
+      }
+
+      window.__editSa = (a) => {
+        document.getElementById("saId").value = a.id;
+        document.getElementById("saCode").value = a.saCode;
+        document.getElementById("saName").value = a.name;
+        document.getElementById("saEmail").value = a.email || "";
+        document.getElementById("saCounter").value = a.counterNumber;
+        document.getElementById("saBookingOnly").checked = Boolean(a.isBookingOnly);
+        document.getElementById("saActive").checked = Boolean(a.isActive);
+      };
+
+      document.getElementById("saForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await TrQueueClient.upsertAdvisor({
+            id: document.getElementById("saId").value || "00000000-0000-0000-0000-000000000000",
+            saCode: document.getElementById("saCode").value.trim(),
+            name: document.getElementById("saName").value.trim(),
+            email: document.getElementById("saEmail").value.trim(),
+            counterNumber: Number(document.getElementById("saCounter").value),
+            isBookingOnly: document.getElementById("saBookingOnly").checked,
+            isActive: document.getElementById("saActive").checked
+          });
+          showAlert("success", "Master Service Advisor berhasil disimpan.");
+          document.getElementById("saForm").reset();
+          document.getElementById("saId").value = "";
+          loadAdvisors();
+        } catch (err) { showAlert("danger", err.message); }
+      });
+
+      async function loadConfig() {
+        const cfg = await TrQueueClient.getConfig("TR-JKT01");
+        document.getElementById("cfgCode").value = cfg.branchCode;
+        document.getElementById("cfgName").value = cfg.name;
+        document.getElementById("cfgTolerance").value = cfg.bookingToleranceDays;
+        document.getElementById("cfgClosing").value = cfg.closingTime;
+        document.getElementById("cfgMonitors").value = cfg.monitorCount;
+        document.getElementById("cfgRate").value = cfg.voiceRate;
+        document.getElementById("cfgCallTpl").value = cfg.callVoiceTemplate;
+        document.getElementById("cfgPayTpl").value = cfg.paymentVoiceTemplate;
+      }
+
+      document.getElementById("configForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await TrQueueClient.updateConfig({
+            branchCode: document.getElementById("cfgCode").value,
+            name: document.getElementById("cfgName").value,
+            bookingToleranceDays: Number(document.getElementById("cfgTolerance").value),
+            closingTime: document.getElementById("cfgClosing").value.trim(),
+            monitorCount: Number(document.getElementById("cfgMonitors").value),
+            voiceLanguage: "id-ID",
+            voiceRate: Number(document.getElementById("cfgRate").value),
+            voicePitch: 1.0,
+            callVoiceTemplate: document.getElementById("cfgCallTpl").value,
+            paymentVoiceTemplate: document.getElementById("cfgPayTpl").value
+          });
+          showAlert("success", "Konfigurasi Cabang, Toleransi Booking, Jam Tutup, & TTS berhasil diperbarui.");
+        } catch (err) { showAlert("danger", err.message); }
+      });
+
+      document.getElementById("testTtsBtn").addEventListener("click", () => {
+        const sample = (document.getElementById("cfgCallTpl").value || "")
+          .replace("{QueueSpoken}", "B 3")
+          .replace("{PlateSpoken}", "B, 1234, X Y Z")
+          .replace("{CounterNumber}", "2");
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(sample);
+          u.lang = "id-ID";
+          u.rate = Number(document.getElementById("cfgRate").value) || 0.95;
+          window.speechSynthesis.speak(u);
+          showAlert("info", `Memutar contoh TTS: "${sample}"`);
+        } else {
+          showAlert("warning", "Browser ini tidak mendukung Web Speech API.");
+        }
+      });
+
+      async function loadAudit() {
+        const logs = await TrQueueClient.getAuditLogs(100);
+        document.getElementById("auditBody").innerHTML = logs.length === 0
+          ? `<tr><td colspan="7" class="muted">Belum ada catatan audit.</td></tr>`
+          : logs.map(l => `
+            <tr>
+              <td class="mono">${TrQueueClient.formatTimeWib(l.timestamp)}</td>
+              <td class="mono"><strong>${E(l.queueNumber)}</strong></td>
+              <td><span class="badge badge-primary">${E(l.action)}</span></td>
+              <td class="mono">${E(l.oldValue || "-")}</td>
+              <td class="mono">${E(l.newValue || "-")}</td>
+              <td>${E(l.actorName)}</td>
+              <td>${E(l.notes || "-")}</td>
+            </tr>`).join("");
+      }
+
+      async function loadIdms() {
+        const data = await TrQueueClient.getIdmsOverview();
+        document.getElementById("idmsStatusText").innerHTML = data.isSimulatedDown
+          ? `<span class="badge badge-danger" style="font-size:14px;">STATUS IDMS: SIMULASI DOWN / TIMEOUT (E7 AKTIF)</span>`
+          : `<span class="badge badge-success" style="font-size:14px;">STATUS IDMS: ONLINE NORMAL</span>`;
+
+        const synced = data.syncedServiceQueues || [];
+        document.getElementById("idmsSyncedBody").innerHTML = synced.length === 0
+          ? `<tr><td colspan="8" class="muted">Belum ada Service Queue tersinkronisasi ke IDMS hari ini.</td></tr>`
+          : synced.map(s => `
+            <tr>
+              <td class="mono"><strong>${E(s.idmsServiceQueueId)}</strong></td>
+              <td class="mono">${E(s.queueNumber)}</td>
+              <td>${E(s.queueType)}</td>
+              <td class="mono">${E(s.plateNumber)}</td>
+              <td>${s.serviceAdvisorName ? `${E(s.serviceAdvisorName)} (M${s.counterNumber})` : "-"}</td>
+              <td><span class="badge badge-primary">${E(s.queueStatus)} / ${E(s.callStatus)}</span></td>
+              <td class="mono">${E(s.workOrderNo || "-")}</td>
+              <td class="mono">${TrQueueClient.formatTimeWib(s.lastSyncedAt)}</td>
+            </tr>`).join("");
+      }
+
+      // Export KPI CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        if (!latestKpi) return;
+        const rows = [
+          ["SaCode", "ServiceAdvisorName", "CounterNumber", "IsBookingOnly", "TotalHandled", "BookingHandled", "NonBookingHandled", "CompletedCount", "NoShowCount", "AvgWaitTimeMinutes", "AvgServiceDurationMinutes"],
+          ...latestKpi.perServiceAdvisor.map(s => [
+            s.saCode, s.serviceAdvisorName, s.counterNumber, s.isBookingOnly, s.totalHandled,
+            s.bookingHandled, s.nonBookingHandled, s.completedCount, s.noShowCount,
+            s.averageWaitTimeMinutes, s.averageServiceDurationMinutes
+          ])
+        ];
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `kpi-antrian-tunas-ridean-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      });
+
+      document.getElementById("btnIdmsDown").addEventListener("click", async () => {
+        const res = await TrQueueClient.toggleIdmsOutage(true);
+        showAlert("warning", res.message);
+        loadIdms();
+      });
+      document.getElementById("btnIdmsOnline").addEventListener("click", async () => {
+        const res = await TrQueueClient.toggleIdmsOutage(false);
+        showAlert("success", res.message);
+        loadIdms();
+      });
+      document.getElementById("btnRunRetry").addEventListener("click", async () => {
+        const res = await TrQueueClient.runJob("run-idms-retry");
+        showAlert("success", res.message);
+        refreshAll();
+      });
+      document.getElementById("btnRunNoShow").addEventListener("click", async () => {
+        const res = await TrQueueClient.runJob("run-noshow?force=true");
+        showAlert("warning", res.message);
+        refreshAll();
+      });
+      document.getElementById("btnRunDailyReset").addEventListener("click", async () => {
+        if (!confirm("Tutup semua antrian menunggu hari ini sebagai Cancelled (simulasi reset 00:00 E9)?")) return;
+        const res = await TrQueueClient.runJob("run-daily-reset?includeToday=true");
+        showAlert("warning", res.message);
+        refreshAll();
+      });
+
+      document.getElementById("refreshKpiBtn").addEventListener("click", loadKpi);
+      document.getElementById("refreshAuditBtn").addEventListener("click", loadAudit);
+
+      async function refreshAll() {
+        await Promise.all([loadKpi(), loadAdvisors(), loadConfig(), loadAudit(), loadIdms()]);
+      }
+
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

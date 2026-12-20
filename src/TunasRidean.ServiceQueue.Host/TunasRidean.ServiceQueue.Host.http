@@ -1,0 +1,6 @@
+@TunasRidean.ServiceQueue.Host_HostAddress = http://localhost:5208
+
+GET {{TunasRidean.ServiceQueue.Host_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

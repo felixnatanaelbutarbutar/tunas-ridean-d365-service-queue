@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tunas Ridean — Sistem Antrian Service Bengkel (Dynamics 365 & .NET)</title>
+  <link rel="stylesheet" href="css/tr_theme.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-logo">TUNAS RIDEAN</span>
+      <div>
+        <h1>Sistem Antrian Service Bengkel</h1>
+        <div class="topbar-sub">Microsoft Dynamics 365 (Dataverse) &amp; .NET 8 Runtime Portal</div>
+      </div>
+    </div>
+    <nav class="topbar-nav" aria-label="Navigasi Utama">
+      <a class="nav-link active" href="index.html">Portal</a>
+      <a class="nav-link" href="security-mobile.html">Security Mobile</a>
+      <a class="nav-link" href="sa-console.html">SA Console</a>
+      <a class="nav-link" href="tv-monitor.html" target="_blank">Monitor TV</a>
+      <a class="nav-link" href="admin-dashboard.html">Admin &amp; KPI</a>
+      <a class="nav-link" href="/swagger" target="_blank">Swagger API</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="statusBar" class="alert alert-info">Memeriksa status layanan runtime &amp; cabang...</div>
+
+    <section class="grid-2">
+      <article class="card">
+        <h2 class="card-title">1. Aplikasi Mobile Security <span class="badge badge-primary">HP / Kamera QR</span></h2>
+        <p class="muted">Check-In kendaraan via nomor polisi (cek IDMS Reservation / WO), edit nopol sebelum dipanggil (E4), serta Gate Out via scan QR Gate Pass (Retail lunas) atau input nopol (Fleet).</p>
+        <a class="btn btn-primary" href="security-mobile.html">Buka Layar Security Mobile</a>
+      </article>
+
+      <article class="card">
+        <h2 class="card-title">2. Backend Service Advisor (SA) <span class="badge badge-booking">Prioritas Booking</span></h2>
+        <p class="muted">Login SA &amp; Meja, Panggil Berikutnya (Booking dulu + aturan Khusus Booking + lock E6), Panggil Ulang, Mulai Layani, Customer Baru (E1), Selesai, Counter Call Pembayaran, QR Gate Pass, &amp; Transfer SA (E8).</p>
+        <a class="btn btn-primary" href="sa-console.html">Buka Console Service Advisor</a>
+      </article>
+
+      <article class="card">
+        <h2 class="card-title">3. Monitor TV Ruang Tunggu &amp; Depan SA <span class="badge badge-accent badge-danger">2 Layar + TTS ID</span></h2>
+        <p class="muted">Tampilan 16:9 kontras tinggi, bebas PII IDMS (Catatan #8), tersinkronisasi real-time lewat SignalR, dengan antrian suara TTS Bahasa Indonesia berurutan (E10). Buka 2 tab untuk simulasi 2 monitor.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-accent" href="tv-monitor.html?screen=1" target="_blank">Buka Monitor TV #1 (Depan SA)</a>
+          <a class="btn btn-outline" href="tv-monitor.html?screen=2" target="_blank">Buka Monitor TV #2 (Ruang Tunggu)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2 class="card-title">4. Admin &amp; Kepala Bengkel <span class="badge badge-success">KPI &amp; Config</span></h2>
+        <p class="muted">Master Cabang (toleransi booking 0–7 hari, jam tutup 17:00, TTS), Master SA (`Khusus Booking`), Laporan KPI waktu tunggu &amp; layanan per SA (CSV), Audit Log, IDMS Outage Toggle (E7), &amp; Trigger Jobs (E5/E9).</p>
+        <a class="btn btn-primary" href="admin-dashboard.html">Buka Portal Admin &amp; KPI</a>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Panduan Data Uji Sintetis Mock IDMS (Skenario Utama &amp; E1–E11)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomor Polisi</th>
+              <th>Customer &amp; Kendaraan (Mock IDMS)</th>
+              <th>Tipe</th>
+              <th>Skenario yang Diuji</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>B 1234 XYZ</strong></td>
+              <td>Budi Santoso — Toyota Avanza 1.5 G CVT</td>
+              <td><span class="badge badge-booking">Booking Retail</span></td>
+              <td>Alur utama Booking (`B-xxx`), Retail wajib lunas &amp; QR Gate Pass untuk Gate Out</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B 8888 TRN</strong></td>
+              <td>Siti Rahmawati — Toyota Innova Zenix Hybrid</td>
+              <td><span class="badge badge-booking">Booking Ganda (E11)</span></td>
+              <td>2 reservasi di hari sama -&gt; sistem otomatis memilih slot jam terdekat</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B 5678 E2T</strong></td>
+              <td>Andi Wijaya — Toyota Fortuner 2.8 GR Sport</td>
+              <td><span class="badge badge-warning">Booking +2 Hari (E2)</span></td>
+              <td>Masuk Booking jika toleransi &gt;= 2 atau 0; jadi Non-Booking jika toleransi diset 1</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B 9012 FAR</strong></td>
+              <td>Dewi Lestari — Toyota Yaris Cross S HV</td>
+              <td><span class="badge badge-warning">Booking +14 Hari (E2)</span></td>
+              <td>Hanya masuk Booking jika Admin mengatur Toleransi Booking = <code>0</code> (tanpa batas)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B 7777 FLT</strong></td>
+              <td>PT Tunas Rent Fleet Corp — Toyota Calya Fleet</td>
+              <td><span class="badge badge-success">Booking Fleet</span></td>
+              <td>Gate Out via input nopol <strong>diizinkan tanpa lunas</strong> (cek PKB Fleet IDMS)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B 2468 NBK</strong></td>
+              <td>Hendra Gunawan — Toyota Rush (PKB-2026-08812)</td>
+              <td><span class="badge badge-nonbooking">Non-Booking WO</span></td>
+              <td>Tidak ada booking -&gt; tarik data Vehicle Info &amp; WO tanggal PKB terakhir (`N-xxx`)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B 3344 FLX</strong></td>
+              <td>PT Nusantara Logistics — Toyota Hilux Fleet</td>
+              <td><span class="badge badge-success">Non-Booking Fleet</span></td>
+              <td>Non-Booking Fleet dikenal IDMS -&gt; Gate Out via input nopol tanpa QR/lunas</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>D 9999 NEW</strong></td>
+              <td><em>Tidak ada di IDMS</em></td>
+              <td><span class="badge badge-warning">Customer Baru (E1)</span></td>
+              <td>Masuk Non-Booking + badge <code>Customer Baru</code>, dilengkapi SA di backend</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/tr_dataverse_client.js"></script>
+  <script>
+    (async function () {
+      const bar = document.getElementById("statusBar");
+      try {
+        const [cfg, kpi, idms] = await Promise.all([
+          TrQueueClient.getConfig(),
+          TrQueueClient.getKpi(),
+          TrQueueClient.getIdmsOverview()
+        ]);
+        bar.className = "alert alert-success";
+        bar.innerHTML =
+          `<strong>Cabang Aktif:</strong> ${TrQueueClient.escapeHtml(cfg.name)} (${TrQueueClient.escapeHtml(cfg.branchCode)}) | ` +
+          `<strong>Mode:</strong> ${TrQueueClient.escapeHtml(TrQueueClient.mode)} | ` +
+          `<strong>Toleransi Booking:</strong> ${cfg.bookingToleranceDays === 0 ? "Tanpa batas (0)" : "±" + cfg.bookingToleranceDays + " hari"} | ` +
+          `<strong>Jam Tutup:</strong> ${TrQueueClient.escapeHtml(cfg.closingTime)} WIB | ` +
+          `<strong>Antrian Hari Ini:</strong> ${kpi.totalQueues} | ` +
+          `<strong>IDMS:</strong> ${idms.isSimulatedDown ? "<span style='color:#B91C1C'>SIMULASI DOWN (E7)</span>" : "ONLINE"}`;
+      } catch (err) {
+        bar.className = "alert alert-danger";
+        bar.textContent = "Gagal terhubung ke backend: " + err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

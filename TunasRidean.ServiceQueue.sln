@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8C6B833B-0E47-43E8-852E-9ED747BD05F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunasRidean.ServiceQueue.Domain", "src\TunasRidean.ServiceQueue.Domain\TunasRidean.ServiceQueue.Domain.csproj", "{16EF9394-67BF-4517-9797-76BD05AE35E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunasRidean.ServiceQueue.Plugins", "src\TunasRidean.ServiceQueue.Plugins\TunasRidean.ServiceQueue.Plugins.csproj", "{A57E06F4-A324-4E33-9E76-2CCEB837EF59}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunasRidean.ServiceQueue.MockIdmsApi", "src\TunasRidean.ServiceQueue.MockIdmsApi\TunasRidean.ServiceQueue.MockIdmsApi.csproj", "{6CD102DF-600B-4387-AF7A-BA2DAD519371}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunasRidean.ServiceQueue.Host", "src\TunasRidean.ServiceQueue.Host\TunasRidean.ServiceQueue.Host.csproj", "{519AE8AA-3EC9-438E-8FAD-1523F5827382}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{FE470973-DFE3-44A4-8B77-E05CD4EDC764}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunasRidean.ServiceQueue.Tests", "tests\TunasRidean.ServiceQueue.Tests\TunasRidean.ServiceQueue.Tests.csproj", "{5C8B6301-6662-4A7B-BBA0-8997B70C6BA2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{16EF9394-67BF-4517-9797-76BD05AE35E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16EF9394-67BF-4517-9797-76BD05AE35E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16EF9394-67BF-4517-9797-76BD05AE35E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16EF9394-67BF-4517-9797-76BD05AE35E8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A57E06F4-A324-4E33-9E76-2CCEB837EF59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A57E06F4-A324-4E33-9E76-2CCEB837EF59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A57E06F4-A324-4E33-9E76-2CCEB837EF59}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A57E06F4-A324-4E33-9E76-2CCEB837EF59}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6CD102DF-600B-4387-AF7A-BA2DAD519371}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CD102DF-600B-4387-AF7A-BA2DAD519371}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CD102DF-600B-4387-AF7A-BA2DAD519371}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CD102DF-600B-4387-AF7A-BA2DAD519371}.Release|Any CPU.Build.0 = Release|Any CPU
+		{519AE8AA-3EC9-438E-8FAD-1523F5827382}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{519AE8AA-3EC9-438E-8FAD-1523F5827382}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{519AE8AA-3EC9-438E-8FAD-1523F5827382}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{519AE8AA-3EC9-438E-8FAD-1523F5827382}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C8B6301-6662-4A7B-BBA0-8997B70C6BA2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C8B6301-6662-4A7B-BBA0-8997B70C6BA2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C8B6301-6662-4A7B-BBA0-8997B70C6BA2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C8B6301-6662-4A7B-BBA0-8997B70C6BA2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{16EF9394-67BF-4517-9797-76BD05AE35E8} = {8C6B833B-0E47-43E8-852E-9ED747BD05F4}
+		{A57E06F4-A324-4E33-9E76-2CCEB837EF59} = {8C6B833B-0E47-43E8-852E-9ED747BD05F4}
+		{6CD102DF-600B-4387-AF7A-BA2DAD519371} = {8C6B833B-0E47-43E8-852E-9ED747BD05F4}
+		{519AE8AA-3EC9-438E-8FAD-1523F5827382} = {8C6B833B-0E47-43E8-852E-9ED747BD05F4}
+		{5C8B6301-6662-4A7B-BBA0-8997B70C6BA2} = {FE470973-DFE3-44A4-8B77-E05CD4EDC764}
+	EndGlobalSection
+EndGlobal

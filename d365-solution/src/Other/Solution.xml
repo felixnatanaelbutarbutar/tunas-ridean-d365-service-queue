@@ -1,0 +1,53 @@
+﻿<ImportExportXml version="9.2.26120.100" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>TunasRideanServiceQueue</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Tunas Ridean Workshop Service Queue" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Microsoft Dynamics 365 Workshop Service Queue System for Tunas Ridean (Check-In Security, Booking/Non-Booking Priority, SA Console, Dual Monitor TV with Indonesian TTS, Gate Out Retail QR &amp; Fleet, KPI per SA, IDMS Integration)." languagecode="1033" />
+    </Descriptions>
+    <Version>1.0.0.0</Version>
+    <Managed>2</Managed>
+    <Publisher>
+      <UniqueName>TunasRidean</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Tunas Ridean" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description description="Tunas Ridean Automotive Workshop Solutions" languagecode="1033" />
+      </Descriptions>
+      <EMailAddress xsi:nil="true" />
+      <SupportingWebsiteUrl xsi:nil="true" />
+      <CustomizationPrefix>tr</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10000</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City>Jakarta Selatan</City>
+          <Country>Indonesia</Country>
+          <Line1>Jl. Raya Kebayoran Lama</Line1>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="9" schemaName="tr_queuetype" behavior="0" />
+      <RootComponent type="9" schemaName="tr_queuestatus" behavior="0" />
+      <RootComponent type="9" schemaName="tr_callstatus" behavior="0" />
+      <RootComponent type="9" schemaName="tr_customertype" behavior="0" />
+      <RootComponent type="9" schemaName="tr_idmssyncstatus" behavior="0" />
+      <RootComponent type="9" schemaName="tr_announcementtype" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/css/tr_theme.css" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/js/tr_dataverse_client.js" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/js/tr_servicequeue_form.js" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/html/index.html" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/html/security_mobile.html" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/html/sa_console.html" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/html/tv_monitor.html" behavior="0" />
+      <RootComponent type="61" schemaName="tr_/html/admin_dashboard.html" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>
+

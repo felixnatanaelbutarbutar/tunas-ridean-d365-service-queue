@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="tr_queuetype" localizedName="Queue Type" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames><displayname description="Queue Type" languagecode="1033" /></displaynames>
+  <options>
+    <option value="100000000"><labels><label description="Booking" languagecode="1033" /></labels></option>
+    <option value="100000001"><labels><label description="Non-Booking" languagecode="1033" /></labels></option>
+  </options>
+</optionset>

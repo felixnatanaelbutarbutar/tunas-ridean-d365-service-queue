@@ -1,0 +1,6 @@
+@TunasRidean.ServiceQueue.MockIdmsApi_HostAddress = http://localhost:5265
+
+GET {{TunasRidean.ServiceQueue.MockIdmsApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

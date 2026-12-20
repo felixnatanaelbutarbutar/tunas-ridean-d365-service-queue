@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Mobile — Check-In &amp; Gate Out | Tunas Ridean</title>
+  <link rel="stylesheet" href="css/tr_theme.css" />
+  <style>
+    .mobile-shell { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .ticket-box {
+      border: 2px dashed var(--tr-primary);
+      background: #F8FAFC;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .ticket-number { font-family: var(--tr-mono); font-size: 48px; font-weight: 900; color: var(--tr-primary); line-height: 1.1; }
+    .ticket-plate { font-family: var(--tr-mono); font-size: 22px; font-weight: 800; margin: 6px 0; }
+    .queue-item {
+      border: 1px solid var(--tr-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+    }
+    .queue-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .scanner-box {
+      width: 100%;
+      background: #0F172A;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .scanner-box video { width: 100%; max-height: 260px; object-fit: cover; display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-logo">SECURITY</span>
+      <div>
+        <h1>Pos Security — Check In &amp; Gate Out</h1>
+        <div class="topbar-sub">Tunas Ridean Mobile Web (D365 Responsive)</div>
+      </div>
+    </div>
+    <nav class="topbar-nav" aria-label="Navigasi">
+      <a class="nav-link" href="index.html">Portal</a>
+      <a class="nav-link" href="sa-console.html">SA Console</a>
+      <a class="nav-link" href="tv-monitor.html" target="_blank">TV</a>
+    </nav>
+  </header>
+
+  <main class="mobile-shell">
+    <div class="card" style="padding:10px 14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="font-size:13px;">
+          <strong>Petugas:</strong>
+          <input id="actorName" class="input" style="display:inline-block; width:170px; min-height:32px; padding:4px 8px;" value="Security Pos 1" aria-label="Nama petugas security" />
+        </div>
+        <span id="idmsBadge" class="badge badge-success">IDMS: Online</span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="checkin">Check In</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="today">Daftar Hari Ini (<span id="todayCount">0</span>)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="gateout">Gate Out (QR / Fleet)</button>
+    </div>
+
+    <!-- TAB 1: CHECK IN -->
+    <section id="tab-checkin" class="card">
+      <h2 class="card-title">Check In Kendaraan Masuk</h2>
+      <div id="checkInAlert" role="alert" aria-live="assertive" style="display:none;"></div>
+
+      <form id="checkInForm">
+        <div class="field">
+          <label for="plateInput">Nomor Polisi Kendaraan</label>
+          <input id="plateInput" class="input input-mono" style="font-size:20px; min-height:50px;"
+                 placeholder="Contoh: B 1234 XYZ" autocomplete="off" autocapitalize="characters" required />
+        </div>
+        <button id="checkInSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block">Cek IDMS &amp; Buat Nomor Antrian</button>
+      </form>
+
+      <div style="margin-top:12px;">
+        <div class="muted" style="margin-bottom:4px;">Uji cepat data Mock IDMS (tap untuk isi):</div>
+        <div>
+          <button type="button" class="chip" data-plate="B 1234 XYZ">B 1234 XYZ (Booking)</button>
+          <button type="button" class="chip" data-plate="B 8888 TRN">B 8888 TRN (Ganda E11)</button>
+          <button type="button" class="chip" data-plate="B 5678 E2T">B 5678 E2T (+2h E2)</button>
+          <button type="button" class="chip" data-plate="B 7777 FLT">B 7777 FLT (Fleet)</button>
+          <button type="button" class="chip" data-plate="B 2468 NBK">B 2468 NBK (WO)</button>
+          <button type="button" class="chip" data-plate="B 3344 FLX">B 3344 FLX (Fleet WO)</button>
+          <button type="button" class="chip" data-plate="D 9999 NEW">D 9999 NEW (Baru E1)</button>
+        </div>
+      </div>
+
+      <div id="ticketResult" style="display:none;" class="ticket-box" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 2: DAFTAR CHECK-IN HARI INI + EDIT NOPOL (E4) -->
+    <section id="tab-today" class="card" style="display:none;">
+      <div class="card-title">
+        <span>Daftar Check-In Hari Ini</span>
+        <button id="refreshTodayBtn" type="button" class="btn btn-outline btn-sm">Muat Ulang</button>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">Salah ketik nopol? Security dapat mengubah nopol <strong>sebelum antrian dipanggil SA</strong> (tercatat otomatis di Audit Log — E4).</div>
+      <div id="todayAlert" role="alert" style="display:none;"></div>
+      <div id="todayList"></div>
+    </section>
+
+    <!-- TAB 3: GATE OUT (QR SCAN RETAIL + PLATE CHECK FLEET) -->
+    <section id="tab-gateout" class="card" style="display:none;">
+      <h2 class="card-title">Gate Out / Check Out Kendaraan</h2>
+      <div id="gateOutAlert" role="alert" aria-live="assertive" style="display:none;"></div>
+
+      <div style="border-bottom:1px solid var(--tr-border); padding-bottom:14px; margin-bottom:14px;">
+        <h3 style="margin:0 0 8px; font-size:15px;">1. Customer Retail — Scan QR Gate Pass (Wajib Lunas)</h3>
+        <div id="scannerBox" class="scanner-box">
+          <video id="qrVideo" playsinline muted></video>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button id="startCameraBtn" type="button" class="btn btn-primary btn-sm">Buka Kamera Scan QR</button>
+          <button id="stopCameraBtn" type="button" class="btn btn-outline btn-sm" style="display:none;">Tutup Kamera</button>
+        </div>
+        <form id="qrGateOutForm">
+          <div class="field">
+            <label for="qrInput">Token QR Gate Pass (hasil kamera atau paste untuk uji desktop)</label>
+            <input id="qrInput" class="input input-mono" placeholder="TRGP|TR-JKT01|..." autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-success btn-block">Verifikasi QR &amp; Gate Out Otomatis</button>
+        </form>
+        <div id="readyQrShortcuts" style="margin-top:8px;"></div>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px; font-size:15px;">2. Customer Fleet — Cek Nomor Polisi (Cek PKB IDMS)</h3>
+        <p class="muted" style="margin:0 0 8px;">Customer <strong>Fleet</strong> diizinkan keluar tanpa lunas; jika ternyata <strong>Retail</strong> belum lunas akan ditolak otomatis.</p>
+        <form id="fleetGateOutForm">
+          <div class="field">
+            <label for="gatePlateInput">Nomor Polisi Kendaraan Keluar</label>
+            <input id="gatePlateInput" class="input input-mono" placeholder="Contoh: B 7777 FLT" autocomplete="off" autocapitalize="characters" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Cek PKB IDMS &amp; Gate Out</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/tr_dataverse_client.js"></script>
+  <script>
+    (function () {
+      const E = TrQueueClient.escapeHtml;
+      let cameraStream = null;
+      let scanInterval = null;
+
+      // Tab switcher
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          ["checkin", "today", "gateout"].forEach(t => {
+            document.getElementById("tab-" + t).style.display = btn.dataset.tab === t ? "block" : "none";
+          });
+          if (btn.dataset.tab !== "gateout") stopCamera();
+          loadTodayList();
+        });
+      });
+
+      // Quick-fill mock plates
+      document.querySelectorAll(".chip[data-plate]").forEach(c => {
+        c.addEventListener("click", () => {
+          const inp = document.getElementById("plateInput");
+          inp.value = c.dataset.plate;
+          inp.focus();
+        });
+      });
+
+      function showAlert(elId, type, html) {
+        const el = document.getElementById(elId);
+        el.className = "alert alert-" + type;
+        el.innerHTML = html;
+        el.style.display = "block";
+      }
+
+      // Check-In Submit (FLOW-001)
+      document.getElementById("checkInForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const plate = document.getElementById("plateInput").value.trim();
+        const actor = document.getElementById("actorName").value.trim() || "Security Pos 1";
+        const btn = document.getElementById("checkInSubmitBtn");
+        btn.disabled = true;
+        document.getElementById("checkInAlert").style.display = "none";
+
+        try {
+          const ticket = await TrQueueClient.checkInVehicle(plate, "TR-JKT01", actor);
+          const isBooking = ticket.queueType === "Booking";
+          const badges = [
+            `<span class="badge ${isBooking ? "badge-booking" : "badge-nonbooking"}">${isBooking ? "BOOKING" : "NON-BOOKING"}</span>`,
+            `<span class="badge ${ticket.customerType === "Fleet" ? "badge-success" : "badge-primary"}">${E(ticket.customerType)}</span>`,
+            ticket.isNewCustomer ? `<span class="badge badge-warning">CUSTOMER BARU (E1)</span>` : "",
+            ticket.isUnverified ? `<span class="badge badge-warning">BELUM TERVERIFIKASI — IDMS DOWN (E7)</span>` : "",
+            `<span class="badge ${ticket.idmsSyncStatus === "Synced" ? "badge-success" : "badge-warning"}">IDMS: ${E(ticket.idmsSyncStatus)}</span>`
+          ].filter(Boolean).join(" ");
+
+          const box = document.getElementById("ticketResult");
+          box.style.display = "block";
+          box.innerHTML = `
+            <div class="muted">TIKET ANTRIAN SERVICE BENGKEL</div>
+            <div class="ticket-number">${E(ticket.queueNumber)}</div>
+            <div class="ticket-plate">${E(ticket.plateNumber)}</div>
+            <div style="margin:8px 0;">${badges}</div>
+            ${ticket.idmsReservationNo ? `<div class="muted">Reservasi IDMS: <strong>${E(ticket.idmsReservationNo)}</strong> (${TrQueueClient.formatDateTimeWib(ticket.scheduledArrival)})</div>` : ""}
+            <div class="muted">Check-In: ${TrQueueClient.formatTimeWib(ticket.checkInTime)} WIB</div>
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Tiket</button>
+              <button type="button" class="btn btn-primary btn-sm" id="nextCheckInBtn">Check-In Berikutnya</button>
+            </div>`;
+          document.getElementById("nextCheckInBtn").onclick = () => {
+            document.getElementById("plateInput").value = "";
+            document.getElementById("plateInput").focus();
+          };
+          loadTodayList();
+        } catch (err) {
+          const extra = err.existingQueueNumber ? ` — Nomor eksisting: <strong class="mono">${E(err.existingQueueNumber)}</strong>` : "";
+          showAlert("checkInAlert", "danger", `<strong>Check-In Ditolak:</strong> ${E(err.message)}${extra}`);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Load Today's Check-Ins & Ready QR Shortcuts
+      async function loadTodayList() {
+        try {
+          const [queues, idms] = await Promise.all([
+            TrQueueClient.getTodayQueues("TR-JKT01"),
+            TrQueueClient.getIdmsOverview()
+          ]);
+          document.getElementById("todayCount").textContent = queues.length;
+          const badge = document.getElementById("idmsBadge");
+          badge.className = idms.isSimulatedDown ? "badge badge-danger" : "badge badge-success";
+          badge.textContent = idms.isSimulatedDown ? "IDMS: DOWN (Mode Lokal E7)" : "IDMS: Online";
+
+          const listEl = document.getElementById("todayList");
+          if (queues.length === 0) {
+            listEl.innerHTML = `<div class="muted">Belum ada kendaraan check-in hari ini.</div>`;
+          } else {
+            listEl.innerHTML = queues.map(q => {
+              const canEdit = q.queueStatus === "CheckIn" && q.callStatus === "Waiting";
+              return `
+                <div class="queue-item">
+                  <div class="queue-item-head">
+                    <div>
+                      <strong class="mono" style="font-size:18px; color:var(--tr-primary);">${E(q.queueNumber)}</strong>
+                      <span class="mono" style="margin-left:8px; font-weight:700;">${E(q.plateNumber)}</span>
+                    </div>
+                    <div>
+                      <span class="badge ${q.queueType === "Booking" ? "badge-booking" : "badge-nonbooking"}">${E(q.queueType)}</span>
+                      <span class="badge badge-primary">${E(q.queueStatus)}</span>
+                    </div>
+                  </div>
+                  <div class="muted" style="margin-top:4px;">
+                    Masuk: ${TrQueueClient.formatTimeWib(q.checkInTime)} | Tipe: ${E(q.customerType)}
+                    ${q.serviceAdvisorName ? " | SA: " + E(q.serviceAdvisorName) + " (Meja " + E(q.counterNumber) + ")" : ""}
+                    ${q.isNewCustomer ? " | <strong>Customer Baru</strong>" : ""}
+                    ${q.isUnverified ? " | <strong>Belum Terverifikasi</strong>" : ""}
+                  </div>
+                  ${canEdit ? `
+                    <div style="margin-top:8px;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="window.__openPlateEdit('${q.id}', '${E(q.plateNumber)}')">Edit Nopol (E4)</button>
+                      <div id="edit-${q.id}" style="display:none; margin-top:8px; gap:6px; align-items:center;">
+                        <input id="edit-inp-${q.id}" class="input input-mono" style="min-height:36px;" value="${E(q.plateNumber)}" aria-label="Nomor polisi baru untuk ${E(q.queueNumber)}" />
+                        <button type="button" class="btn btn-primary btn-sm" onclick="window.__savePlateEdit('${q.id}')">Simpan</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('edit-${q.id}').style.display='none'">Batal</button>
+                      </div>
+                    </div>` : ""}
+                </div>`;
+            }).join("");
+          }
+
+          // Paid Retail tickets with QR shortcut for desktop demo
+          const paidWithQr = queues.filter(q => q.gatePassQrCode && q.queueStatus !== "GateOut");
+          const qrShort = document.getElementById("readyQrShortcuts");
+          if (paidWithQr.length > 0) {
+            qrShort.innerHTML = `<div class="muted" style="margin-bottom:4px;">QR Gate Pass Retail Lunas siap scan (klik untuk uji cepat):</div>` +
+              paidWithQr.map(q => `<button type="button" class="chip" onclick="document.getElementById('qrInput').value='${E(q.gatePassQrCode)}'">${E(q.queueNumber)} — ${E(q.plateNumber)}</button>`).join("");
+          } else {
+            qrShort.innerHTML = `<div class="muted">Belum ada QR Gate Pass Retail yang lunas menunggu Gate Out.</div>`;
+          }
+        } catch (err) {
+          showAlert("todayAlert", "danger", E(err.message));
+        }
+      }
+
+      window.__openPlateEdit = function (id) {
+        const box = document.getElementById("edit-" + id);
+        if (box) { box.style.display = "flex"; document.getElementById("edit-inp-" + id).focus(); }
+      };
+
+      window.__savePlateEdit = async function (id) {
+        const newPlate = document.getElementById("edit-inp-" + id).value.trim();
+        const actor = document.getElementById("actorName").value.trim() || "Security Pos 1";
+        try {
+          const updated = await TrQueueClient.editPlate(id, newPlate, actor);
+          showAlert("todayAlert", "success", `Nomor polisi antrian <strong>${E(updated.queueNumber)}</strong> diperbarui menjadi <strong class="mono">${E(updated.plateNumber)}</strong> (Audit Log tercatat).`);
+          loadTodayList();
+        } catch (err) {
+          showAlert("todayAlert", "danger", E(err.message));
+        }
+      };
+
+      document.getElementById("refreshTodayBtn").addEventListener("click", loadTodayList);
+
+      // Gate Out by QR (Retail)
+      document.getElementById("qrGateOutForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const qr = document.getElementById("qrInput").value.trim();
+        const actor = document.getElementById("actorName").value.trim() || "Security Gate Out";
+        try {
+          const res = await TrQueueClient.gateOutVehicle(qr, null, actor);
+          showAlert("gateOutAlert", "success", `<strong>GATE OUT DIIZINKAN (${E(res.queueNumber)}):</strong> ${E(res.message)}`);
+          document.getElementById("qrInput").value = "";
+          loadTodayList();
+        } catch (err) {
+          showAlert("gateOutAlert", "danger", `<strong>GATE OUT DITOLAK:</strong> ${E(err.message)}`);
+        }
+      });
+
+      // Gate Out by Plate (Fleet / IDMS Check)
+      document.getElementById("fleetGateOutForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const plate = document.getElementById("gatePlateInput").value.trim();
+        const actor = document.getElementById("actorName").value.trim() || "Security Gate Out";
+        try {
+          const res = await TrQueueClient.gateOutVehicle(null, plate, actor);
+          showAlert("gateOutAlert", "success", `<strong>GATE OUT DIIZINKAN (${E(res.queueNumber)} — ${E(res.customerType)}):</strong> ${E(res.message)}`);
+          document.getElementById("gatePlateInput").value = "";
+          loadTodayList();
+        } catch (err) {
+          showAlert("gateOutAlert", "danger", `<strong>GATE OUT DITOLAK:</strong> ${E(err.message)}`);
+        }
+      });
+
+      // Mobile Camera QR Scanner (BarcodeDetector API)
+      async function startCamera() {
+        const video = document.getElementById("qrVideo");
+        const box = document.getElementById("scannerBox");
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          video.srcObject = cameraStream;
+          await video.play();
+          box.style.display = "block";
+          document.getElementById("stopCameraBtn").style.display = "inline-flex";
+
+          if ("BarcodeDetector" in window) {
+            const detector = new BarcodeDetector({ formats: ["qr_code"] });
+            scanInterval = setInterval(async () => {
+              try {
+                const codes = await detector.detect(video);
+                if (codes && codes.length > 0) {
+                  document.getElementById("qrInput").value = codes[0].rawValue;
+                  stopCamera();
+                  document.getElementById("qrGateOutForm").requestSubmit();
+                }
+              } catch (_) {}
+            }, 500);
+          } else {
+            showAlert("gateOutAlert", "info", "Kamera aktif. Browser ini tidak mendukung BarcodeDetector otomatis — silakan tempel/input kode QR pada kolom di bawah.");
+          }
+        } catch (err) {
+          showAlert("gateOutAlert", "warning", "Kamera tidak tersedia atau izin ditolak (" + E(err.message) + "). Gunakan input kode QR manual di bawah.");
+        }
+      }
+
+      function stopCamera() {
+        if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+        if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+        document.getElementById("scannerBox").style.display = "none";
+        document.getElementById("stopCameraBtn").style.display = "none";
+      }
+
+      document.getElementById("startCameraBtn").addEventListener("click", startCamera);
+      document.getElementById("stopCameraBtn").addEventListener("click", stopCamera);
+
+      loadTodayList();
+    })();
+  </script>
+</body>
+</html>

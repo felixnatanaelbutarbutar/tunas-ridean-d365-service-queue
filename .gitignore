@@ -1,0 +1,23 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+*.trx
+*.coverage
+
+# Local SQLite DBs & runtime artifacts
+*.db
+*.db-shm
+*.db-wal
+src/TunasRidean.ServiceQueue.Host/App_Data/
+
+# Node / Front-end
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db

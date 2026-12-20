@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor TV Antrian Service Bengkel — Tunas Ridean</title>
+  <link rel="stylesheet" href="css/tr_theme.css" />
+  <style>
+    body { background: #0B1324; color: #F8FAFC; min-height: 100vh; display: flex; flex-direction: column; }
+    .tv-header {
+      background: #0F2747;
+      border-bottom: 4px solid #D92B2B;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tv-brand { display: flex; align-items: center; gap: 14px; }
+    .tv-logo { background: #D92B2B; color: #FFF; font-weight: 900; padding: 8px 14px; border-radius: 6px; letter-spacing: 0.08em; font-size: 16px; }
+    .tv-title { font-size: 22px; font-weight: 800; margin: 0; }
+    .tv-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tv-clock { font-family: var(--tr-mono); font-size: 24px; font-weight: 800; color: #38BDF8; }
+    .tv-main { flex: 1; padding: 18px 24px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    @media (max-width: 1024px) { .tv-main { grid-template-columns: 1fr; } }
+
+    .hero-card {
+      background: #13223B;
+      border: 2px solid #1E3A5F;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-label { font-size: 16px; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8; font-weight: 700; }
+    .hero-number {
+      font-family: var(--tr-mono);
+      font-size: clamp(64px, 9vw, 112px);
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1;
+      margin: 14px 0 8px;
+      letter-spacing: 0.04em;
+    }
+    .hero-counter {
+      display: inline-block;
+      background: #D92B2B;
+      color: #FFFFFF;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .payment-banner {
+      margin-top: 18px;
+      background: #1E3A2F;
+      border: 2px solid #22C55E;
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .payment-banner-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: #86EFAC; font-weight: 800; }
+    .payment-banner-num { font-family: var(--tr-mono); font-size: 34px; font-weight: 900; color: #FFFFFF; margin-top: 4px; }
+
+    .voice-bar {
+      margin-top: 16px;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panels-col { display: grid; grid-template-rows: 1fr 1fr auto; gap: 14px; }
+    .queue-panel {
+      background: #13223B;
+      border: 1px solid #1E3A5F;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .panel-title-booking { color: #38BDF8; font-size: 18px; font-weight: 800; margin: 0; }
+    .panel-title-nonbooking { color: #CBD5E1; font-size: 18px; font-weight: 800; margin: 0; }
+    .ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .tv-ticket {
+      background: #0B1324;
+      border: 2px solid #1E3A5F;
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+      font-family: var(--tr-mono);
+      font-size: 26px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .tv-ticket.booking { border-color: #0E7490; color: #7DD3FC; }
+    .tv-ticket.calling { border-color: #D92B2B; background: #3B1219; color: #FFFFFF; }
+    .tv-ticket-sub { font-family: var(--tr-font); font-size: 12px; font-weight: 600; color: #94A3B8; margin-top: 2px; }
+
+    .tv-footer {
+      background: #0F172A;
+      border-top: 1px solid #1E293B;
+      padding: 8px 24px;
+      font-size: 13px;
+      color: #94A3B8;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="tv-header">
+    <div class="tv-brand">
+      <span class="tv-logo">TUNAS RIDEAN</span>
+      <div>
+        <h1 class="tv-title" id="branchTitle">Antrian Service Bengkel</h1>
+        <div style="font-size:13px; color:#94A3B8;" id="screenLabel">Monitor Display Ruang Tunggu</div>
+      </div>
+    </div>
+    <div class="tv-meta">
+      <button id="audioToggleBtn" type="button" class="btn btn-success btn-sm">Aktifkan Suara TTS (id-ID)</button>
+      <span id="connBadge" class="badge badge-warning">Menghubungkan...</span>
+      <span class="tv-clock" id="tvClock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <!-- LEFT: HERO CURRENT CALL + PAYMENT COUNTER CALL + FIFO VOICE QUEUE -->
+    <section class="hero-card" aria-live="polite">
+      <div>
+        <div class="hero-label">Sedang Dipanggil — Penerimaan Service Advisor</div>
+        <div class="hero-number" id="heroNumber">---</div>
+        <div id="heroTypeBadge"></div>
+        <div class="hero-counter" id="heroCounter">Menunggu Panggilan</div>
+
+        <div id="paymentBanner" class="payment-banner" style="display:none;">
+          <div class="payment-banner-title">Counter Call — Silakan Menuju Proses Pembayaran</div>
+          <div class="payment-banner-num" id="paymentNumber">---</div>
+          <div style="font-size:16px; color:#DCFCE7; font-weight:700;" id="paymentCounter">Meja Kasir</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="voice-bar">
+          <div>
+            <strong style="color:#38BDF8;">Suara Panggilan (FIFO E10):</strong>
+            <span id="voiceSubtitle">Tekan "Aktifkan Suara TTS" di kanan atas untuk mendengar panggilan Bahasa Indonesia.</span>
+          </div>
+          <span id="voiceQueueBadge" class="badge badge-primary">Antrian Suara: 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: BOOKING PANEL (TOP PRIORITY) + NON-BOOKING PANEL + ABSENT RECALLABLE -->
+    <section class="panels-col">
+      <div class="queue-panel">
+        <div class="panel-head">
+          <h2 class="panel-title-booking">ANTRIAN BOOKING (PRIORITAS)</h2>
+          <span class="badge badge-booking" id="bookingCountBadge">0 Menunggu</span>
+        </div>
+        <div class="ticket-grid" id="bookingGrid"></div>
+      </div>
+
+      <div class="queue-panel">
+        <div class="panel-head">
+          <h2 class="panel-title-nonbooking">ANTRIAN NON-BOOKING</h2>
+          <span class="badge badge-nonbooking" id="nonBookingCountBadge">0 Menunggu</span>
+        </div>
+        <div class="ticket-grid" id="nonBookingGrid"></div>
+      </div>
+
+      <div class="queue-panel" style="padding:12px 16px;">
+        <div class="panel-head" style="margin-bottom:6px;">
+          <h2 style="margin:0; font-size:14px; color:#FCD34D;">PANGGILAN TERLEWAT (DAPAT DIPANGGIL ULANG S/D JAM TUTUP)</h2>
+          <span class="badge badge-warning" id="absentCountBadge">0</span>
+        </div>
+        <div id="absentRow" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tv-footer">
+    <span>Catatan Privasi: Monitor TV hanya menampilkan nomor antrian &amp; meja layanan (data kendaraan &amp; pelanggan hanya di backend SA).</span>
+    <span id="closingInfo">Jam Tutup Layanan: 17:00 WIB</span>
+  </footer>
+
+  <!-- Official Microsoft SignalR browser client with automatic polling fallback if CDN unavailable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+  <script src="js/tr_dataverse_client.js"></script>
+  <script>
+    (function () {
+      const E = TrQueueClient.escapeHtml;
+      const params = new URLSearchParams(window.location.search);
+      const screenNo = params.get("screen") || "1";
+      document.getElementById("screenLabel").textContent =
+        screenNo === "2" ? "Monitor TV #2 — Ruang Tunggu Customer" : "Monitor TV #1 — Depan Meja Service Advisor";
+
+      // FIFO Indonesian TTS Queue (E10)
+      let audioEnabled = false;
+      let isSpeaking = false;
+      let lastSeenSeq = 0;
+      let initializedSeq = false;
+      let voiceConfig = { lang: "id-ID", rate: 0.95, pitch: 1.0 };
+      const speechQueue = [];
+      const spokenIds = new Set();
+
+      const audioBtn = document.getElementById("audioToggleBtn");
+      audioBtn.addEventListener("click", () => {
+        audioEnabled = !audioEnabled;
+        audioBtn.className = audioEnabled ? "btn btn-warning btn-sm" : "btn btn-success btn-sm";
+        audioBtn.textContent = audioEnabled ? "Suara TTS Aktif (Klik untuk Mute)" : "Aktifkan Suara TTS (id-ID)";
+        if (audioEnabled) {
+          document.getElementById("voiceSubtitle").textContent = "Audio TTS Bahasa Indonesia aktif — siap memutar panggilan.";
+          processSpeechQueue();
+        } else if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          isSpeaking = false;
+        }
+      });
+
+      function enqueueAnnouncement(ann) {
+        if (!ann || !ann.sequenceNo) return;
+        if (ann.sequenceNo > lastSeenSeq) lastSeenSeq = ann.sequenceNo;
+        if (spokenIds.has(ann.sequenceNo)) return;
+        spokenIds.add(ann.sequenceNo);
+        speechQueue.push(ann);
+        updateVoiceQueueBadge();
+        processSpeechQueue();
+      }
+
+      function updateVoiceQueueBadge() {
+        document.getElementById("voiceQueueBadge").textContent = `Antrian Suara: ${speechQueue.length + (isSpeaking ? 1 : 0)}`;
+      }
+
+      function processSpeechQueue() {
+        updateVoiceQueueBadge();
+        if (!audioEnabled || isSpeaking || speechQueue.length === 0) return;
+
+        const next = speechQueue.shift();
+        isSpeaking = true;
+        updateVoiceQueueBadge();
+        document.getElementById("voiceSubtitle").textContent = next.spokenText;
+
+        if (!("speechSynthesis" in window)) {
+          setTimeout(() => { isSpeaking = false; processSpeechQueue(); }, 2500);
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(next.spokenText);
+        utter.lang = voiceConfig.lang || "id-ID";
+        utter.rate = voiceConfig.rate || 0.95;
+        utter.pitch = voiceConfig.pitch || 1.0;
+
+        // Prefer Indonesian voice if installed on OS
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("id"));
+        if (idVoice) utter.voice = idVoice;
+
+        utter.onend = () => { isSpeaking = false; setTimeout(processSpeechQueue, 350); };
+        utter.onerror = () => { isSpeaking = false; setTimeout(processSpeechQueue, 350); };
+        window.speechSynthesis.speak(utter);
+      }
+
+      function renderState(state) {
+        document.getElementById("branchTitle").textContent = state.branchName || "Tunas Ridean Service Bengkel";
+        document.getElementById("closingInfo").textContent = `Jam Tutup Layanan: ${state.closingTime || "17:00"} WIB`;
+        voiceConfig = { lang: state.voiceLanguage || "id-ID", rate: state.voiceRate || 0.95, pitch: state.voicePitch || 1.0 };
+
+        // Hero current SA call (NO IDMS PII!)
+        if (state.currentCalling) {
+          document.getElementById("heroNumber").textContent = state.currentCalling.queueNumber;
+          document.getElementById("heroTypeBadge").innerHTML =
+            `<span class="badge ${state.currentCalling.queueType === "Booking" ? "badge-booking" : "badge-nonbooking"}" style="font-size:15px; padding:5px 12px;">${E(state.currentCalling.queueType.toUpperCase())}</span>`;
+          document.getElementById("heroCounter").textContent =
+            `Silakan Menuju Meja ${state.currentCalling.counterNumber || "-"}`;
+        } else {
+          document.getElementById("heroNumber").textContent = "---";
+          document.getElementById("heroTypeBadge").innerHTML = "";
+          document.getElementById("heroCounter").textContent = "Menunggu Panggilan Berikutnya";
+        }
+
+        // Payment Counter Call banner (Note #5)
+        const payBanner = document.getElementById("paymentBanner");
+        if (state.currentPaymentCall) {
+          payBanner.style.display = "block";
+          document.getElementById("paymentNumber").textContent = state.currentPaymentCall.queueNumber;
+          document.getElementById("paymentCounter").textContent =
+            `Silakan Menuju Kasir / Meja ${state.currentPaymentCall.counterNumber || "-"}`;
+        } else {
+          payBanner.style.display = "none";
+        }
+
+        // Booking waiting panel (ONLY queue numbers — Note #8)
+        const bList = state.waitingBooking || [];
+        document.getElementById("bookingCountBadge").textContent = `${bList.length} Menunggu`;
+        document.getElementById("bookingGrid").innerHTML = bList.length === 0
+          ? `<div style="color:#64748B; font-size:15px;">Tidak ada antrian Booking menunggu</div>`
+          : bList.map(q => `<div class="tv-ticket booking">${E(q.queueNumber)}<div class="tv-ticket-sub">Menunggu</div></div>`).join("");
+
+        // Non-Booking waiting panel (ONLY queue numbers — Note #8)
+        const nList = state.waitingNonBooking || [];
+        document.getElementById("nonBookingCountBadge").textContent = `${nList.length} Menunggu`;
+        document.getElementById("nonBookingGrid").innerHTML = nList.length === 0
+          ? `<div style="color:#64748B; font-size:15px;">Tidak ada antrian Non-Booking menunggu</div>`
+          : nList.map(q => `<div class="tv-ticket">${E(q.queueNumber)}<div class="tv-ticket-sub">Menunggu</div></div>`).join("");
+
+        // Absent / recallable list (E5)
+        const aList = state.absentRecallable || [];
+        document.getElementById("absentCountBadge").textContent = String(aList.length);
+        document.getElementById("absentRow").innerHTML = aList.length === 0
+          ? `<span style="color:#64748B; font-size:13px;">Tidak ada panggilan terlewat.</span>`
+          : aList.map(q => `<span class="badge badge-warning mono" style="font-size:15px; padding:5px 10px;">${E(q.queueNumber)}</span>`).join("");
+
+        // Voice announcements sync
+        const anns = state.recentAnnouncements || [];
+        if (!initializedSeq) {
+          // On initial page open, record max sequence so we don't replay hours-old announcements
+          anns.forEach(a => {
+            if (a.sequenceNo > lastSeenSeq) lastSeenSeq = a.sequenceNo;
+            spokenIds.add(a.sequenceNo);
+          });
+          if (anns.length > 0) {
+            document.getElementById("voiceSubtitle").textContent = "Panggilan terakhir: " + anns[anns.length - 1].spokenText;
+          }
+          initializedSeq = true;
+        } else {
+          anns.forEach(a => {
+            if (a.sequenceNo > lastSeenSeq) enqueueAnnouncement(a);
+          });
+        }
+      }
+
+      async function refreshBoard() {
+        try {
+          const state = await TrQueueClient.getTvState("TR-JKT01", initializedSeq ? lastSeenSeq : 0);
+          renderState(state);
+        } catch (err) {
+          console.warn("TV poll error:", err);
+        }
+      }
+
+      // Live WIB Clock
+      setInterval(() => {
+        document.getElementById("tvClock").textContent =
+          new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + " WIB";
+      }, 1000);
+
+      // SignalR Real-Time Dual-Monitor Sync + Polling Fallback
+      async function connectSignalR() {
+        const badge = document.getElementById("connBadge");
+        if (typeof signalR === "undefined") {
+          badge.className = "badge badge-warning";
+          badge.textContent = "Mode Polling (3 dtk)";
+          return;
+        }
+        try {
+          const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/hubs/queue")
+            .withAutomaticReconnect()
+            .build();
+
+          connection.on("QueueBoardUpdated", () => refreshBoard());
+          connection.on("VoiceAnnouncementEnqueued", (ann) => {
+            enqueueAnnouncement(ann);
+            refreshBoard();
+          });
+          connection.onreconnecting(() => { badge.className = "badge badge-warning"; badge.textContent = "Reconnecting..."; });
+          connection.onreconnected(() => { badge.className = "badge badge-success"; badge.textContent = "Live SignalR Sync"; refreshBoard(); });
+
+          await connection.start();
+          badge.className = "badge badge-success";
+          badge.textContent = "Live SignalR Sync";
+        } catch (err) {
+          badge.className = "badge badge-warning";
+          badge.textContent = "Mode Polling (3 dtk)";
+        }
+      }
+
+      refreshBoard();
+      connectSignalR();
+      setInterval(refreshBoard, 3000);
+    })();
+  </script>
+</body>
+</html>
