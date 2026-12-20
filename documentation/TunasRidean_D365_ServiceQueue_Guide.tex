@@ -1,0 +1,606 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt,a4paper,oneside]{report}
+
+% --- Page Geometry & Spacing ---
+\usepackage[top=2.4cm, bottom=2.4cm, left=2.5cm, right=2.4cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% --- Readable Modern Typography (XeLaTeX / Windows System Fonts) ---
+\usepackage{fontspec}
+\setmainfont{Segoe UI}[
+  UprightFont = segoeui.ttf,
+  BoldFont = segoeuib.ttf,
+  ItalicFont = segoeuii.ttf,
+  BoldItalicFont = segoeuiz.ttf
+]
+\setmonofont{Consolas}[
+  Scale=0.88,
+  UprightFont = consola.ttf,
+  BoldFont = consolab.ttf,
+  ItalicFont = consolai.ttf
+]
+
+% --- Strict Monochrome (Black & White) Palette ---
+\usepackage{xcolor}
+\definecolor{bwBlack}{HTML}{000000}
+\definecolor{bwInk}{HTML}{1A1A1A}
+\definecolor{bwMuted}{HTML}{4A4A4A}
+\definecolor{bwRule}{HTML}{BDBDBD}
+\definecolor{bwShade}{HTML}{F5F5F5}
+
+% --- Tables, Graphics, Lists, Code & Headers ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Dokumentasi Development dan Panduan Pengguna - Sistem Antrian Service Bengkel Tunas Ridean (Microsoft Dynamics 365 dan .NET)},
+  pdfauthor={Felix Natanael Butarbutar},
+  colorlinks=false
+}
+
+% --- Indonesian Standard Labels ---
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\listfigurename}{Daftar Gambar}
+\renewcommand{\listtablename}{Daftar Tabel}
+\renewcommand{\chaptername}{Bab}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+
+% --- Clean Monochrome Chapter & Section Styling ---
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{bwBlack}}
+  {\small\MakeUppercase{\chaptername\ \thechapter}\\[-4pt]\rule{\textwidth}{0.6pt}}
+  {6pt}
+  {\LARGE}
+\titlespacing*{\chapter}{0pt}{-12pt}{16pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{bwBlack}}
+  {\thesection}{0.8em}{}
+  [\vspace{-4pt}\color{bwRule}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{bwInk}}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% --- Running Header & Footer (Monochrome) ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{bwMuted}Tunas Ridean Service Queue (Dynamics 365 \& .NET)}
+\fancyhead[R]{\footnotesize\color{bwMuted}Dokumentasi Teknis \& Panduan Pengguna}
+\fancyfoot[L]{\footnotesize\color{bwMuted}Felix Natanael Butarbutar \textbar{} System Engineer .NET 365}
+\fancyfoot[R]{\footnotesize\color{bwBlack}\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{bwMuted}Tunas Ridean Workshop Service Queue — Dynamics 365 \& .NET}
+  \fancyfoot[R]{\footnotesize\color{bwBlack}\textbf{\thepage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% --- Code Listing Style (Strict Black & White) ---
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{bwInk},
+  backgroundcolor=\color{bwShade},
+  frame=single,
+  rulecolor=\color{bwRule},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=8pt,
+  belowskip=8pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt
+}
+
+% --- Caption & Framed Screenshot Helper ---
+\captionsetup{
+  font={small},
+  labelfont={bf,color=bwBlack},
+  textfont={color=bwInk},
+  margin=6pt
+}
+
+\newcommand{\capturefig}[4]{%
+  \begin{figure}[H]
+    \centering
+    \setlength{\fboxsep}{2pt}
+    \setlength{\fboxrule}{0.6pt}
+    \fcolorbox{bwRule}{white}{\includegraphics[width=#2\textwidth]{#1}}
+    \caption{#3}
+    \label{#4}
+  \end{figure}
+}
+
+% --- Clean Monochrome Callout Box ---
+\newcommand{\notebox}[2]{%
+  \par\vspace{4pt}
+  \noindent\fcolorbox{bwBlack}{bwShade}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{3pt}
+      \textbf{#1}\\[2pt]
+      {\small #2}
+      \vspace{3pt}
+    \end{minipage}%
+  }\par\vspace{6pt}
+}
+
+\begin{document}
+\color{bwInk}
+
+% ==============================================================================
+% COVER PAGE (STRICT BLACK & WHITE ACADEMIC / ENGINEERING FORMAT)
+% ==============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{0.2cm}
+  {\small\textbf{DOKUMENTASI TEKNIS, ARSITEKTUR, DAN PANDUAN PENGGUNAAN APLIKASI}}\\[4pt]
+  \rule{\textwidth}{1.5pt}
+  \vspace{0.7cm}
+
+  {\Huge\bfseries\color{bwBlack} Sistem Antrian Service Bengkel\\[4pt] Tunas Ridean\par}
+  \vspace{0.3cm}
+  {\large\color{bwMuted} Implementasi Berbasis Microsoft Dynamics 365 (Dataverse),\\ C\# .NET Plugins \& Custom APIs, SignalR, dan Mock IDMS API\par}
+  \vspace{0.6cm}
+  \rule{\textwidth}{0.6pt}
+  \vspace{0.6cm}
+
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabular}{@{}p{4.3cm}p{11.1cm}@{}}
+    \textbf{Kandidat} & Felix Natanael Butarbutar \\
+    \textbf{Posisi Dilamar} & System Engineer .NET 365 \\
+    \textbf{Penempatan Klien} & PT Tunas Ridean Tbk (via PT MSBU Konsultan Indonesia) \\
+    \textbf{Platform Utama} & Microsoft Dynamics 365 (Dataverse), .NET Framework 4.6.2 (Plugins), .NET 8 LTS \\
+    \textbf{Repositori GitHub} & {\footnotesize\url{https://github.com/felixnatanaelbutarbutar/tunas-ridean-d365-service-queue}} \\
+    \textbf{Paket Solusi D365} & \texttt{TunasRideanServiceQueue.zip} (Unmanaged) \& \texttt{\_managed.zip} (Managed) \\
+    \textbf{Status Verifikasi} & Build 0 Error / 0 Warning \textbar{} 12/12 Automated Tests Passed \textbar{} E2E Verified \\
+    \textbf{Tanggal Dokumen} & 20 Desember 2026 \\
+  \end{tabular}
+
+  \vspace{0.5cm}
+  \notebox{Ringkasan Dokumen bagi Penilai (Reviewer Guide)}{%
+    Dokumen ini dirancang \textit{self-contained}: penilai teknis cukup membaca dokumen ini untuk memahami arsitektur Microsoft Dynamics 365 \& .NET, rancangan entitas Dataverse, mekanisme backend Plugins/Custom APIs, penanganan seluruh 11 \textit{edge cases} (E1--E11), cara instalasi dan deployment via \texttt{pac CLI}, hingga panduan lengkap operasional disertai tangkapan layar (screenshot) seluruh halaman antarmuka frontend (Portal, Security Gate Desktop \& Mobile HP, Service Advisor Console, Monitor TV TTS Bahasa Indonesia, Admin \& KPI per SA, OpenAPI Swagger, serta portal Power Apps Solutions).}
+  \vspace{0.2cm}
+  \rule{\textwidth}{0.8pt}\\[2pt]
+  {\footnotesize\color{bwMuted}\hfill Dokumen Monochrome Print-Ready \textbar{} Disusun dengan XeLaTeX}
+\end{titlepage}
+
+% ==============================================================================
+% FRONT MATTER: DAFTAR ISI, DAFTAR GAMBAR, DAFTAR TABEL
+% ==============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% BAB 1: RINGKASAN EKSEKUTIF & CAKUPAN BISNIS
+% ==============================================================================
+\chapter{Ringkasan Eksekutif dan Cakupan Bisnis}
+
+\section{Latar Belakang dan Konteks Platform}
+Sesuai dokumen soal tes teknikal \textit{Proses Bisnis Sistem Antrian Service Bengkel} untuk penempatan klien \textbf{Tunas Ridean} serta konfirmasi resmi HR PT MSBU Konsultan Indonesia bagi kandidat posisi \textbf{System Engineer .NET 365}, solusi ini dibangun secara native di atas ekosistem \textbf{Microsoft Dynamics 365 (Dataverse)} dan \textbf{.NET} (mengabaikan instruksi penggunaan Odoo).
+
+Pemilihan Microsoft Dynamics 365 \& .NET selaras langsung dengan arsitektur IDMS (\textit{Integrated Dealer Management System}) otomotif Tunas Ridean yang mengelola entitas inti \texttt{Reservation} (\texttt{Scheduled Arrival Date And Time}), \texttt{Vehicle Information}, \texttt{Work Order (PKB)}, dan \texttt{Service Queue}.
+
+\section{Tujuan Bisnis Utama}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Mempercepat proses penerimaan kendaraan di gerbang bengkel oleh Security melalui input nomor polisi.
+  \item Menciptakan transparansi urutan layanan kepada pelanggan melalui dua Monitor TV identik (depan meja SA dan ruang tunggu) disertai panggilan suara Bahasa Indonesia ter-generate otomatis.
+  \item Memprioritaskan pelanggan \textbf{Booking} (\texttt{B-001}) di atas \textbf{Non-Booking} (\texttt{N-001}), termasuk dukungan SA bertanda \textbf{Khusus Booking}.
+  \item Menjaga kontrol keluar kendaraan (\textbf{Gate Out}): pelanggan \textbf{Retail} wajib lunas dengan scan \textbf{QR Gate Pass}, sedangkan pelanggan \textbf{Fleet} diizinkan keluar melalui verifikasi nomor polisi terhadap PKB IDMS tanpa pelunasan di muka.
+  \item Menyediakan data \textbf{KPI waktu tunggu} dan \textbf{durasi layanan per Service Advisor (SA)} serta jejak audit (\textit{Audit Log}) yang akurat bagi Kepala Bengkel.
+\end{enumerate}
+
+\section{Aktor, Peran, dan Kanal Akses}
+\begin{table}[H]
+  \centering
+  \caption{Pemetaan Aktor, Peran Bisnis, dan Kanal Implementasi}
+  \label{tab:aktor}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}p{2.9cm}X p{4.2cm}@{}}
+    \toprule
+    \textbf{Aktor} & \textbf{Tanggung Jawab Utama} & \textbf{Kanal Implementasi} \\
+    \midrule
+    Customer & Membawa kendaraan, melihat nomor antrian di TV, mendengar panggilan suara Bahasa Indonesia, membayar (Retail), dan keluar melalui Gate Out. & Monitor TV 16:9 (2 layar tersinkron SignalR + Web Speech TTS \texttt{id-ID}). \\
+    Security & Login pos, Check-In via input nopol, melihat daftar hari ini, koreksi salah ketik nopol sebelum dipanggil (E4), serta Gate Out (kamera QR Retail / nopol Fleet). & Web responsif desktop \& HP (\texttt{security-mobile.html}). \\
+    Service Advisor (SA) & Login SA \& meja, \textit{Panggil Berikutnya} (Booking prioritas + lock E6), \textit{Panggil Ulang}, \textit{Mulai Layani}, lengkapi Customer Baru (E1), \textit{Finish}, \textit{Counter Call} pembayaran, \textit{Tidak Hadir} (E5), \textit{Batal}, dan \textit{Transfer SA} (E8). & Dynamics 365 Model-Driven App \& SA Console (\texttt{sa-console.html}). \\
+    Admin / Kepala Bengkel & Mengelola Master Cabang (toleransi booking 0--7 hari, jam tutup 17:00, TTS), Master SA (\textit{Khusus Booking}), Laporan KPI per SA + CSV, Audit Log, dan monitoring IDMS. & Portal Admin \& KPI (\texttt{admin-dashboard.html}). \\
+    IDMS (Mock API) & Menyediakan data \texttt{Reservation}, \texttt{Vehicle Information / Work Order}, status PKB Gate Out, serta menerima sinkronisasi \texttt{Service Queue}. & ASP.NET Core .NET 8 Mock IDMS API (dengan Outage Simulator E7). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Siklus Status Antrian}
+Alur status utama setiap tiket mengikuti standar transaksi bengkel:
+\[
+  \texttt{CheckIn} \;\longrightarrow\; \texttt{OnProgress} \;\longrightarrow\; \texttt{Finish} \;\longrightarrow\; \texttt{GateOut}
+\]
+Cabang status pengecualian meliputi:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{CheckIn (Calling)} $\rightarrow$ \texttt{CheckIn (Absent)}: customer tidak hadir, tetap bisa dipanggil ulang hingga jam tutup bengkel (default \texttt{17:00} WIB), lalu otomatis menjadi \texttt{NoShow} (E5).
+  \item \texttt{CheckIn (Waiting)} $\rightarrow$ \texttt{Cancelled}: dibatalkan manual (customer pulang / salah input) atau ditutup otomatis saat reset harian pukul \texttt{00:00} WIB (E9).
+\end{itemize}
+
+% ==============================================================================
+% BAB 2: ARSITEKTUR SISTEM & STRUKTUR REPOSITORI
+% ==============================================================================
+\chapter{Arsitektur Sistem dan Struktur Repositori}
+
+\section{Arsitektur Teknis Tingkat Tinggi}
+Solusi ini menerapkan pendekatan \textbf{Clean Shared Domain + Dual-Mode Dynamics 365}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Single Source of Business Rules (\texttt{net8.0;net462}):} Seluruh logika bisnis inti (normalisasi nopol, toleransi booking E2, pemilihan booking terdekat E11, format \texttt{B-001}/\texttt{N-001}, pembatasan SA \textit{Khusus Booking}, validasi Gate Out Retail vs Fleet, pembentuk kalimat TTS Bahasa Indonesia, dan kalkulator KPI) ditempatkan pada library \texttt{TunasRidean.ServiceQueue.Domain} yang multi-target \texttt{net8.0} dan \texttt{net462}. Dengan demikian, perilaku pada \textbf{Dataverse Plugins (\texttt{net462})} dan \textbf{Local Runtime Host (\texttt{.NET 8})} dijamin 100\% identik.
+  \item \textbf{Dual-Mode Dynamics 365 Web Resources:} Seluruh 5 antarmuka HTML/JS menggunakan adapter \texttt{tr\_dataverse\_client.js} yang secara otomatis mendeteksi \texttt{window.parent.Xrm.WebApi} saat di-hosting di dalam Microsoft Dynamics 365 / Power Apps, dan otomatis terhubung ke Local .NET 8 Runtime Host (\texttt{http://localhost:5000}) saat diuji secara lokal oleh penilai tanpa perlu provisioning tenant terlebih dahulu.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan Lapisan Arsitektur Sistem}
+  \label{tab:arsitektur}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}p{3.4cm}p{3.6cm}X@{}}
+    \toprule
+    \textbf{Lapisan} & \textbf{Teknologi} & \textbf{Tanggung Jawab} \\
+    \midrule
+    Presentation (Web Resources) & HTML5, CSS3, ES6 JS, SignalR Client, Web Speech API & 5 layar responsif dual-mode (Portal, Security Gate, SA Console, Monitor TV x2, Admin KPI) + D365 Form Script (\texttt{tr\_servicequeue\_form.js}). \\
+    Dataverse Plugins \& Custom APIs & C\# \texttt{net462}, \texttt{Microsoft.Xrm.Sdk}, Strong-Name \texttt{.snk} & Eksekusi atomik \texttt{tr\_CheckInVehicle}, \texttt{tr\_CallNextQueue}, \texttt{tr\_GateOutVehicle}, dan Pre-Operation Update Plugin (E4, E8, KPI). \\
+    Local Runtime \& Scheduled Jobs & ASP.NET Core .NET 8, EF Core SQLite, SignalR Hub & Mirror lokal Dataverse untuk demo instan, real-time sync 2 monitor TV, concurrency lock E6, dan 3 \texttt{BackgroundService} jobs (E5, E7, E9). \\
+    Integrasi IDMS (Mock) & ASP.NET Core .NET 8 Web API + Swagger & Endpoint \texttt{reservations}, \texttt{vehicles-wo}, \texttt{workorders/gate-status}, \texttt{service-queues}, plus simulator outage (E7). \\
+    Packaging D365 & Power Platform CLI (\texttt{pac} v1.44.2) & Unpacked XML Dataverse Solution (\texttt{d365-solution/src}) serta hasil pack \texttt{Unmanaged} dan \texttt{Managed} \texttt{.zip}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Peta Struktur Repositori GitHub}
+Struktur direktori repositori disusun rapi agar penilai dapat menavigasi kode, paket solusi Dynamics 365, pengujian, dan dokumentasi dalam hitungan detik:
+
+\begin{lstlisting}[language={}]
+tunas-ridean-d365-service-queue/
+|-- README.md                                  # Panduan cepat reviewer, fitur, data uji, & link PDF
+|-- TunasRidean.ServiceQueue.sln               # Root .NET Solution (5 proyek)
+|-- TunasRidean.ServiceQueue.snk               # Strong-name key (RSA-2048) untuk D365 Plugins
+|-- documentation/
+|   |-- TunasRidean_D365_ServiceQueue_Guide.tex  # Source LaTeX dokumen ini
+|   `-- TunasRidean_D365_ServiceQueue_Guide.pdf  # Dokumen Development & Panduan Pengguna (PDF)
+|-- assets/screenshots/                        # 16 tangkapan layar HD (Frontend, Swagger, Power Apps)
+|-- d365-solution/
+|   |-- src/                                   # Unpacked Dataverse Solution (Solution.xml, OptionSets, WebResources)
+|   `-- dist/
+|       |-- TunasRideanServiceQueue.zip        # Paket D365 Unmanaged (siap import dev)
+|       `-- TunasRideanServiceQueue_managed.zip# Paket D365 Managed (siap import UAT/prod)
+|-- src/
+|   |-- TunasRidean.ServiceQueue.Domain/       # Entities, Enums, IDMS DTOs, QueueBusinessRules (net8.0;net462)
+|   |-- TunasRidean.ServiceQueue.Plugins/      # Strong-name signed Dataverse Plugins & Custom APIs (net462)
+|   |-- TunasRidean.ServiceQueue.MockIdmsApi/  # Mock IDMS Web API (.NET 8) + Data sintetis & Outage toggle
+|   |-- TunasRidean.ServiceQueue.Host/         # .NET 8 Runtime Host, SQLite, SignalR, Scheduled Jobs (E5/E7/E9)
+|   `-- TunasRidean.ServiceQueue.WebResources/ # Dual-mode HTML/CSS/JS Web Resources (5 halaman + Form Script)
+|-- tests/
+|   `-- TunasRidean.ServiceQueue.Tests/        # 12 xUnit Integration, Concurrency & Security Tests
+|-- docs/                                      # 21 dokumen arsitektur kanonis (PRD, ERD, Security, Traceability, dll.)
+`-- planning/architect-docs-engine/            # 4 handoff artifacts (Decision Register, Backlog, Security & UI Matrix)
+\end{lstlisting}
+
+% ==============================================================================
+% BAB 3: MODEL DATA DATAVERSE (MICROSOFT DYNAMICS 365)
+% ==============================================================================
+\chapter{Model Data Microsoft Dynamics 365 (Dataverse)}
+
+\section{Daftar Entitas Dataverse (Publisher Prefix: \texttt{tr\_})}
+Seluruh entitas menggunakan publisher \textbf{TunasRidean} dengan prefix \texttt{tr\_} dan \texttt{OptionValuePrefix} \texttt{10000}:
+
+\begin{longtable}{@{}p{3.4cm}p{3.1cm}p{8.7cm}@{}}
+  \caption{Inventaris Entitas Dataverse dan Atribut Kunci} \label{tab:dataverse} \\
+  \toprule
+  \textbf{Entitas Dataverse} & \textbf{Kelas .NET} & \textbf{Atribut Utama dan Peran Bisnis} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Entitas Dataverse} & \textbf{Kelas .NET} & \textbf{Atribut Utama dan Peran Bisnis} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{tr\_branch} & \texttt{BranchConfig} & \texttt{tr\_branchcode} (unik), \texttt{tr\_name}, \texttt{tr\_closingtime} (default \texttt{17:00}), \texttt{tr\_bookingtolerancedays} (\texttt{0..7}), \texttt{tr\_monitorcount} (\texttt{2}), \texttt{tr\_voicelang} (\texttt{id-ID}), \texttt{tr\_voicerate}, template suara SA \& Counter Call. \\
+  \midrule
+  \texttt{tr\_serviceadvisor} & \texttt{ServiceAdvisor} & \texttt{tr\_branchid} (FK), \texttt{tr\_systemuserid} (D365 User), \texttt{tr\_sacode}, \texttt{tr\_name}, \texttt{tr\_counternumber} (nomor meja), \texttt{tr\_isbookingonly} (\textit{Khusus Booking}), \texttt{tr\_isactive}. \\
+  \midrule
+  \texttt{tr\_queuecounter} & \texttt{QueueCounter} & Counter harian terpisah per \texttt{(BranchId, QueueDate, QueueType)} untuk penomoran \texttt{B-001} \& \texttt{N-001} mulai dari 1 setiap hari dengan token konkurensi \texttt{RowVersion}. \\
+  \midrule
+  \texttt{tr\_servicequeue} & \texttt{ServiceQueueRecord} & Transaksi antrian: \texttt{tr\_queuenumber}, \texttt{tr\_queuetype}, \texttt{tr\_queuestatus}, \texttt{tr\_callstatus}, \texttt{tr\_platenumber}, \texttt{tr\_normalizedplate}, \texttt{tr\_isnewcustomer} (E1), \texttt{tr\_isunverified} (E7), data IDMS backend-only (\texttt{CustomerName}, \texttt{Phone}, \texttt{VehicleModel}, \texttt{Vin}, \texttt{ReservationNo}, \texttt{WorkOrderNo}), \texttt{tr\_idmssyncstatus}, \texttt{tr\_ispaid}, \texttt{tr\_gatepassqrcode}, timestamp KPI (\texttt{WaitTimeMinutes}, \texttt{ServiceDurationMinutes}), dan \texttt{RowVersion} (E6). \\
+  \midrule
+  \texttt{tr\_queueauditlog} & \texttt{QueueAuditLog} & Jejak audit permanen: \texttt{Action}, \texttt{OldValue}, \texttt{NewValue}, \texttt{ActorName}, \texttt{Notes}, \texttt{Timestamp} untuk \texttt{CheckIn}, \texttt{EditPlate} (E4), \texttt{Call}, \texttt{TransferSA} (E8), \texttt{GateOut}, \texttt{AutoNoShow} (E5), \texttt{DailyResetCancel} (E9). \\
+  \midrule
+  \texttt{tr\_voiceannouncement} & \texttt{VoiceAnnouncement} & Antrian panggilan suara FIFO dengan \texttt{SequenceNo} monotonik (E10), \texttt{QueueNumber}, \texttt{CounterNumber}, \texttt{AnnouncementType}, dan \texttt{SpokenText} Bahasa Indonesia. \\
+\end{longtable}
+
+\section{Global OptionSets Dataverse}
+Enam Global OptionSets dikemas langsung di \texttt{d365-solution/src/OptionSets/}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{tr\_queuetype}: \texttt{Booking (100000000)}, \texttt{NonBooking (100000001)}.
+  \item \texttt{tr\_queuestatus}: \texttt{CheckIn}, \texttt{OnProgress}, \texttt{Finish}, \texttt{GateOut}, \texttt{NoShow}, \texttt{Cancelled}.
+  \item \texttt{tr\_callstatus}: \texttt{Waiting}, \texttt{Calling}, \texttt{Absent}, \texttt{Serving}, \texttt{PaymentCall}, \texttt{ReadyForGateOut}, \texttt{Completed}.
+  \item \texttt{tr\_customertype}: \texttt{Retail (100000000)}, \texttt{Fleet (100000001)}.
+  \item \texttt{tr\_idmssyncstatus}: \texttt{Synced}, \texttt{PendingSync}, \texttt{Failed}.
+  \item \texttt{tr\_announcementtype}: \texttt{ServiceAdvisorCall}, \texttt{PaymentCounterCall}.
+\end{itemize}
+
+\notebox{Kebijakan Isolasi Privasi Monitor TV (Catatan Tambahan \#8 \& NFR-004)}{%
+  Seluruh data IDMS pelanggan dan kendaraan (\texttt{CustomerName}, \texttt{CustomerPhone}, \texttt{VehicleModel}, \texttt{Vin}, \texttt{IdmsWorkOrderNo}) hanya disimpan dan ditampilkan pada backend SA dan Admin. Endpoint publik \texttt{GET /api/tv/state} menggunakan DTO proyeksi khusus \texttt{TvMonitorStateDto} yang secara struktural tidak memiliki properti PII, dan hal ini diverifikasi otomatis pada test \texttt{TC-012} serta live smoke check (\texttt{HasPII=False}).}
+
+% ==============================================================================
+% BAB 4: IMPLEMENTASI BACKEND, PLUGINS, JOBS & API
+% ==============================================================================
+\chapter{Implementasi Backend: Plugins, Custom APIs, Jobs, dan API}
+
+\section{Microsoft Dynamics 365 C\# Plugins dan Custom APIs (\texttt{net462})}
+Proyek \texttt{TunasRidean.ServiceQueue.Plugins} dikompilasi untuk \texttt{.NET Framework 4.6.2} menggunakan \texttt{Microsoft.CrmSdk.CoreAssemblies} dan ditandatangani dengan strong-name key \texttt{TunasRidean.ServiceQueue.snk} agar siap diregistrasikan ke Dataverse Sandbox:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{\texttt{ServiceQueueCheckInPlugin} (\texttt{tr\_CheckInVehicle}):} Normalisasi nopol, validasi duplikat harian (E3), inquiry IDMS \texttt{Reservation} (toleransi E2 \& jadwal terdekat E11), fallback \texttt{Vehicle/WO} atau \texttt{Customer Baru} (E1), fallback lokal bila IDMS down (E7), alokasi counter \texttt{B-xxx}/\texttt{N-xxx} dengan \texttt{ConcurrencyBehavior.IfRowVersionMatches}, tulis Audit Log, dan push ke IDMS \texttt{Service Queue}.
+  \item \textbf{\texttt{ServiceQueueCallNextPlugin} (\texttt{tr\_CallNextQueue}):} Validasi status aktif \& aturan SA \textit{Khusus Booking}, urutan prioritas Booking lalu FIFO, klaim atomik menggunakan optimistic concurrency retry loop (E6), membuat record \texttt{tr\_voiceannouncement} (E10), dan sinkronisasi penugasan SA ke IDMS.
+  \item \textbf{\texttt{ServiceQueueGateOutPlugin} (\texttt{tr\_GateOutVehicle}):} Menerima \texttt{QrCode} (verifikasi lunas untuk Retail) atau \texttt{PlateNumber} (cross-check PKB IDMS: mengizinkan Fleet keluar tanpa lunas, menolak Retail belum lunas).
+  \item \textbf{\texttt{ServiceQueuePreUpdatePlugin} (Pre-Operation Update pada \texttt{tr\_servicequeue}):} Memblokir perubahan nopol bila tiket sudah dipanggil SA dan menulis Audit Log untuk edit nopol pra-panggil (E4), mencatat \texttt{TransferSA} (E8), serta menghitung otomatis \texttt{WaitTimeMinutes} dan \texttt{ServiceDurationMinutes}.
+\end{enumerate}
+
+\section{Scheduled Background Jobs (.NET \texttt{BackgroundService})}
+Pada \texttt{QueueMaintenanceHostedService.cs}, tiga tugas terjadwal berjalan otomatis (dan dapat dipicu manual dari Admin Dashboard untuk keperluan demo):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\texttt{IdmsRetrySyncJob} (setiap 15 detik — E7):} Mengambil seluruh antrian berstatus \texttt{PendingSync}/\texttt{Failed} dan melakukan sinkronisasi ulang otomatis ke IDMS begitu API IDMS pulih.
+  \item \textbf{\texttt{ClosingTimeNoShowJob} (setiap menit pasca jam tutup — E5):} Membandingkan waktu lokal WIB dengan \texttt{Branch.ClosingTime} (default \texttt{17:00}); antrian berstatus \texttt{CheckIn} dengan sub-status \texttt{Absent}/\texttt{Calling} otomatis diubah menjadi \texttt{NoShow}.
+  \item \textbf{\texttt{DailyQueueResetJob} (pukul \texttt{00:00} WIB — E9):} Menutup seluruh antrian \texttt{CheckIn} tersisa dari tanggal sebelumnya sebagai \texttt{Cancelled} (\textit{Tidak Terlayani}) agar laporan akurat; counter tanggal baru otomatis dimulai dari \texttt{B-001} dan \texttt{N-001}.
+\end{itemize}
+
+\section{Daftar Endpoint REST, Custom APIs, dan Mock IDMS}
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan Kontrak API Backend dan Mock IDMS}
+  \label{tab:api}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{@{}p{1.5cm}p{5.5cm}X@{}}
+    \toprule
+    \textbf{Method} & \textbf{Endpoint Path} & \textbf{Fungsi Utama} \\
+    \midrule
+    \texttt{POST} & \texttt{/api/d365/tr\_CheckInVehicle} & Check-In Security + IDMS inquiry + penomoran \texttt{B-xxx}/\texttt{N-xxx} \\
+    \texttt{POST} & \texttt{/api/d365/tr\_CallNextQueue} & Panggil Berikutnya / nomor tertentu + Lock E6 + Voice E10 \\
+    \texttt{POST} & \texttt{/api/d365/tr\_GateOutVehicle} & Verifikasi Gate Out via QR Gate Pass (Retail) atau Nopol (Fleet) \\
+    \texttt{PATCH} & \texttt{/api/queues/\{id\}/plate} & Koreksi nomor polisi pra-panggil + Audit Log (E4) \\
+    \texttt{POST} & \texttt{/api/queues/\{id\}/actions/\{act\}} & Aksi SA: \texttt{recall}, \texttt{absent}, \texttt{start}, \texttt{complete-customer}, \texttt{finish}, \texttt{counter-call}, \texttt{mark-paid}, \texttt{transfer}, \texttt{cancel} \\
+    \texttt{GET} & \texttt{/api/tv/state} + \texttt{/hubs/queue} & State Monitor TV bebas PII + real-time SignalR hub \\
+    \texttt{GET/PUT} & \texttt{/api/admin/\{config|advisors|kpi|audit-logs\}} & Manajemen master cabang/SA, KPI per SA, dan Audit Log \\
+    \texttt{POST} & \texttt{/api/admin/jobs/\{job\}} & Trigger manual \texttt{run-noshow}, \texttt{run-daily-reset}, \texttt{run-idms-retry} \\
+    \texttt{GET/POST} & \texttt{/api/idms/\{reservations|vehicles-wo|service-queues\}} & Mock IDMS API + \texttt{simulate-outage} (E7) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+% BAB 5: MATRIKS PENANGANAN EDGE CASES (E1-E11)
+% ==============================================================================
+\chapter{Matriks Penanganan Seluruh Edge Cases (E1--E11)}
+
+\begin{longtable}{@{}p{1.0cm}p{4.3cm}p{7.6cm}p{2.2cm}@{}}
+  \caption{Implementasi dan Status Uji Seluruh Edge Cases E1--E11} \label{tab:edgecases} \\
+  \toprule
+  \textbf{Kode} & \textbf{Skenario} & \textbf{Implementasi Teknis di Sistem} & \textbf{Uji (xUnit)} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Kode} & \textbf{Skenario} & \textbf{Implementasi Teknis di Sistem} & \textbf{Uji (xUnit)} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \textbf{E1} & Nopol tidak ada di Reservation maupun Vehicle/WO & Dibuat tiket Non-Booking (\texttt{N-xxx}) dengan flag \texttt{IsNewCustomer = true}; form inline di SA Console melengkapi data customer \& kendaraan. & \texttt{TC-003} (Pass) \\
+  \textbf{E2} & Booking datang lebih awal/terlambat/beda hari & Config \texttt{BookingToleranceDays}: nilai \texttt{0} = tanpa batas tanggal; nilai \texttt{1..7} = valid dalam $\pm N$ hari dari hari ini. & \texttt{TC-002} (Pass) \\
+  \textbf{E3} & Nopol sama check-in dua kali di hari sama & Validasi unik aktif per \texttt{(BranchId, QueueDate, NormalizedPlate)}; ditolak HTTP \texttt{409} sambil mengembalikan nomor antrian eksisting. & \texttt{TC-004} (Pass) \\
+  \textbf{E4} & Salah ketik nomor polisi & Edit nopol diizinkan hanya saat \texttt{CallStatus == Waiting} (sebelum dipanggil), otomatis menulis \texttt{OldPlate -> NewPlate} di \texttt{tr\_queueauditlog}. & \texttt{TC-005} (Pass) \\
+  \textbf{E5} & Customer tidak hadir saat dipanggil & Status \texttt{Absent} tetap menunggu \& dapat dipanggil ulang s/d \texttt{Branch.ClosingTime} (\texttt{17:00}), lalu \texttt{ClosingTimeNoShowJob} menutup menjadi \texttt{NoShow}. & \texttt{TC-008} (Pass) \\
+  \textbf{E6} & Dua SA menekan Panggil bersamaan & Concurrency lock atomik: \texttt{IfRowVersionMatches} di Dataverse Plugin \& \texttt{SemaphoreSlim} + \texttt{RowVersion} di Host; 10 SA paralel hanya 1 yang sukses. & \texttt{TC-007} (Pass) \\
+  \textbf{E7} & API IDMS down atau timeout & Fallback lokal: buat tiket Non-Booking dengan \texttt{IsUnverified = true} \& \texttt{PendingSync}; \texttt{IdmsRetrySyncJob} sinkron otomatis saat IDMS pulih. & \texttt{TC-010} (Pass) \\
+  \textbf{E8} & Customer pindah SA / SA berhalangan & Fitur \texttt{Transfer SA} memindahkan \texttt{ServiceAdvisorId} ke SA aktif lain, mencatat Audit Log, dan sinkron ke IDMS Service Queue. & \texttt{TC-008} (Pass) \\
+  \textbf{E9} & Antrian masih menunggu saat reset 00:00 & \texttt{DailyQueueResetJob} menutup antrian menunggu hari sebelumnya sebagai \texttt{Cancelled} (\textit{Tidak Terlayani}); counter hari baru mulai dari \texttt{001}. & \texttt{TC-011} (Pass) \\
+  \textbf{E10} & Beberapa panggilan suara bersamaan & Setiap panggilan mendapat \texttt{SequenceNo} monotonik; Monitor TV memutar antrian suara lewat FIFO Web Speech Queue secara berurutan tanpa saling memotong. & \texttt{TC-012} (Pass) \\
+  \textbf{E11} & Booking ganda nopol sama di hari sama & \texttt{SelectEligibleBooking} memilih reservasi dengan selisih waktu terkecil terhadap jam saat ini. & \texttt{TC-002} (Pass) \\
+\end{longtable}
+
+% ==============================================================================
+% BAB 6: INSTALASI, DEPLOYMENT DYNAMICS 365 & POWER APPS
+% ==============================================================================
+\chapter{Panduan Instalasi, Build, dan Deployment Dynamics 365}
+
+\section{Menjalankan Aplikasi Secara Lokal (Zero-Config Demo)}
+Prasyarat: \textbf{.NET 8 SDK}. Cukup jalankan perintah berikut dari root folder repositori:
+\begin{lstlisting}[language={}]
+# 1. Build seluruh solution (.NET 8 + net462 D365 Plugins)
+dotnet build TunasRidean.ServiceQueue.sln -c Release
+
+# 2. Jalankan seluruh 12 automated tests (E1-E11, Concurrency E6, Security)
+dotnet test TunasRidean.ServiceQueue.sln -c Release --verbosity normal
+
+# 3. Jalankan server lokal (Portal + 4 Web UIs + Embedded Mock IDMS + Swagger)
+dotnet run --project src/TunasRidean.ServiceQueue.Host
+\end{lstlisting}
+Aplikasi langsung aktif pada \texttt{http://localhost:5000} dengan database SQLite otomatis ter-seed (1 Cabang \texttt{TR-JKT01}, 4 Service Advisor termasuk \texttt{SA-01 Khusus Booking}, dan 9 fixture kendaraan/reservasi Mock IDMS).
+
+\section{Packaging dan Deployment ke Microsoft Dynamics 365 (Dataverse)}
+Paket solusi dikemas menggunakan \textbf{Microsoft Power Platform CLI (\texttt{pac} v1.44.2)}:
+\begin{lstlisting}[language={}]
+# Pack Unmanaged & Managed ZIP dari source XML Dataverse
+pac solution pack --zipfile d365-solution/dist/TunasRideanServiceQueue.zip \
+                  --folder d365-solution/src --packagetype Both --clobber
+
+# Autentikasi & Import ke environment Dynamics 365 / Dataverse
+pac auth create --environment https://<org>.crm5.dynamics.com
+pac solution import --path d365-solution/dist/TunasRideanServiceQueue.zip \
+                    --activate-plugins --force-overwrite
+pac solution publish
+\end{lstlisting}
+
+Setelah solusi ter-import, registrasikan assembly strong-name signed \texttt{src/TunasRidean.ServiceQueue.Plugins/bin/Release/net462/TunasRidean.ServiceQueue.Plugins.dll} menggunakan \textbf{Plugin Registration Tool} untuk 3 Custom APIs (\texttt{tr\_CheckInVehicle}, \texttt{tr\_CallNextQueue}, \texttt{tr\_GateOutVehicle}) dan 1 Pre-Operation Update Step pada \texttt{tr\_servicequeue}.
+
+\section{Verifikasi Portal Microsoft Power Apps / Dataverse Solutions}
+Gambar \ref{fig:powerapps1} dan \ref{fig:powerapps2} menunjukkan akses langsung ke portal \texttt{make.powerapps.com} (Dataverse Solutions) dengan tombol \textbf{Import solution} aktif dan dialog upload paket \texttt{TunasRideanServiceQueue.zip}.
+
+\capturefig{../assets/screenshots/15_powerapps_d365_solutions.png}{0.95}{Portal Microsoft Power Apps / Dataverse Solutions menampilkan daftar solusi aktif dan tombol Import Solution.}{fig:powerapps1}
+\capturefig{../assets/screenshots/16_powerapps_d365_import_dialog.png}{0.95}{Dialog Import a Solution pada Microsoft Power Apps siap menerima paket \texttt{TunasRideanServiceQueue.zip}.}{fig:powerapps2}
+
+% ==============================================================================
+% BAB 7: PANDUAN PENGGUNAAN APLIKASI & DOKUMENTASI LENGKAP FRONTEND
+% ==============================================================================
+\chapter{Panduan Penggunaan Aplikasi dan Dokumentasi Frontend}
+
+Bab ini memandu pengguna maupun penilai langkah demi langkah mengoperasikan seluruh fitur dari awal kendaraan tiba hingga keluar bengkel, lengkap dengan tangkapan layar aktual dari aplikasi yang sedang berjalan.
+
+\section{Portal Utama dan Ringkasan Data Uji Sintetis}
+Buka \texttt{http://localhost:5000}. Pada bagian atas tampil \textit{telemetry strip} real-time (Cabang Aktif, total antrian Booking/Non-Booking, konfigurasi toleransi booking, jam tutup bengkel, dan status koneksi IDMS). Di bagian bawah tersedia tabel referensi cepat seluruh nomor polisi uji Mock IDMS untuk menguji skenario utama maupun E1--E11.
+
+\capturefig{../assets/screenshots/01_portal_launcher.png}{0.96}{Halaman Portal Utama (\texttt{index.html}): akses cepat ke seluruh peran operasional dan status sistem real-time.}{fig:portal}
+
+\section{Pos Security — Check-In Kendaraan dan Koreksi Nopol (E4)}
+\textbf{Cara penggunaan:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Buka \texttt{/security-mobile.html} (otomatis tampil penuh 2 kolom pada desktop/tablet dan 1 kolom pada layar HP).
+  \item Ketik nomor polisi (mis. \texttt{B 1234 XYZ}) atau klik salah satu tombol uji cepat Mock IDMS, lalu tekan \textbf{Cek IDMS \& Terbitkan Nomor Antrian}.
+  \item Sistem otomatis mengecek duplikat hari ini (E3), lalu inquiry IDMS \texttt{Reservation} (E2/E11) atau \texttt{Vehicle/WO} (E1) dan menerbitkan tiket \texttt{B-xxx} atau \texttt{N-xxx}.
+  \item Pada kolom kanan (\textbf{Daftar Check-In Hari Ini}), tiket yang masih berstatus \texttt{Waiting} memiliki tombol \textbf{Koreksi Nopol (E4)} untuk memperbaiki salah ketik sebelum dipanggil SA (otomatis tercatat di Audit Log).
+\end{enumerate}
+
+\capturefig{../assets/screenshots/02_security_checkin_desktop.png}{0.96}{Layar Pos Security (Desktop 2 Kolom): input Check-In dengan preview pelat nomor dan Daftar Hari Ini + Koreksi Nopol (E4).}{fig:sec_desktop}
+
+Untuk menguji ergonomi layar ponsel langsung dari desktop, pengguna dapat menekan tombol \textbf{Mode Layar HP} di kanan atas (atau membuka langsung dari smartphone).
+
+\capturefig{../assets/screenshots/03_security_mobile_phone.png}{0.44}{Layar Pos Security pada tampilan responsif Mobile HP (\texttt{Mode Layar HP}).}{fig:sec_mobile}
+
+\section{Pos Security — Gate Out (Scan QR Retail vs Cek Nopol Fleet)}
+\textbf{Cara penggunaan:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Pindah ke tab \textbf{Gate Out (QR / Fleet)}.
+  \item \textbf{Customer Retail:} Klik \textbf{Buka Kamera Scan QR} (atau gunakan shortcut QR Gate Pass yang sudah lunas saat demo desktop), lalu klik \textbf{Verifikasi QR \& Gate Out Otomatis}. Jika Retail belum lunas atau tidak memakai QR, sistem menolak dengan pesan tegas.
+  \item \textbf{Customer Fleet:} Masukkan nomor polisi pada bagian 2 (mis. \texttt{B 7777 FLT}) lalu klik \textbf{Cek PKB IDMS \& Proses Gate Out}. Sistem memverifikasi tipe \texttt{Fleet} di IDMS dan mengizinkan kendaraan keluar tanpa pelunasan di muka.
+\end{enumerate}
+
+\capturefig{../assets/screenshots/04_security_gateout_qr_fleet.png}{0.96}{Tab Gate Out pada Pos Security: kamera scanner QR Retail lunas dan pengecekan PKB Fleet berdasarkan nomor polisi.}{fig:sec_gateout}
+
+\section{Service Advisor Console — Pemanggilan Prioritas Booking \& Detail IDMS}
+\textbf{Cara penggunaan:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Buka \texttt{/sa-console.html} dan pilih profil SA aktif pada \textit{command bar} atas (mis. \texttt{SA-01 Rizky Pratama [Khusus Booking]} atau \texttt{SA-02 Dina Maharani}).
+  \item Klik \textbf{Panggil Berikutnya}: sistem otomatis memilih antrian \textbf{Booking} paling awal terlebih dahulu (terlindung atomic lock E6) dan memicu panggilan suara Bahasa Indonesia ke kedua Monitor TV. SA bertanda \textit{Khusus Booking} otomatis diblokir bila mencoba memanggil Non-Booking.
+  \item Klik salah satu baris antrian untuk melihat \textbf{Data Kendaraan \& Pelanggan IDMS (Backend-Only)} di panel kanan: nama, telepon, model kendaraan, VIN, nomor reservasi, nomor PKB, waktu tunggu, dan tombol aksi sesuai status (\textit{Panggil Ulang}, \textit{Mulai Layani}, \textit{Tidak Hadir}, \textit{Batal}, \textit{Transfer SA}).
+\end{enumerate}
+
+\capturefig{../assets/screenshots/05_sa_console_active_call.png}{0.96}{Service Advisor Console: daftar prioritas Booking di atas Non-Booking serta detail kendaraan IDMS dan tombol aksi SA.}{fig:sa_active}
+
+\section{Service Advisor — Finish, Counter Call Pembayaran, dan QR Gate Pass}
+Setelah kendaraan selesai dikerjakan di bengkel, SA menekan \textbf{Selesai Pekerjaan (Finish)} (durasi layanan tercatat otomatis untuk KPI), lalu menekan \textbf{Counter Call Pembayaran} agar Monitor TV memanggil pelanggan ke kasir. Setelah pembayaran diterima, tombol \textbf{Konfirmasi Lunas \& Terbitkan QR} menghasilkan \textbf{QR Gate Pass} yang siap dicetak atau di-scan oleh Security saat Gate Out.
+
+\capturefig{../assets/screenshots/06_sa_console_qr_gatepass.png}{0.96}{SA Console pada tab \textit{On Progress / Finish}: menampilkan tombol Counter Call Pembayaran dan kartu QR Gate Pass Retail Lunas.}{fig:sa_qr}
+
+\section{Service Advisor — Pelengkapan Data Customer Baru (E1) \& Transfer SA (E8)}
+Jika nomor polisi tidak ditemukan di IDMS (\texttt{D 9999 NEW}), sistem memberi badge \textbf{Customer Baru} dan menampilkan form inline di panel kanan SA Console agar SA dapat melengkapi Nama, No. HP, Model, Warna, dan Tipe Customer (\texttt{Retail}/\texttt{Fleet}) tanpa berpindah halaman.
+
+\capturefig{../assets/screenshots/07_sa_console_new_customer_e1.png}{0.96}{SA Console pada tiket Customer Baru (\texttt{N-003}): menampilkan Koreksi Nopol Pra-Panggil (E4) dan form inline Lengkapi Data Customer Baru (E1).}{fig:sa_newcust}
+
+\section{Monitor TV (2 Layar Tersinkron + Suara TTS Bahasa Indonesia FIFO)}
+Buka \texttt{/tv-monitor.html?screen=1} (Depan Meja SA) dan \texttt{/tv-monitor.html?screen=2} (Ruang Tunggu). Keduanya tersinkronisasi secara real-time melalui SignalR (\textit{Live SignalR}).
+\begin{itemize}[leftmargin=1.5em]
+  \item Klik \textbf{Aktifkan Suara TTS (id-ID)} sekali untuk mengaktifkan pemutaran suara Bahasa Indonesia berurutan (FIFO E10): \textit{"Nomor antrian B 3, kendaraan B, 7777, F L T, silakan menuju meja 1"}.
+  \item Panel kiri menampilkan nomor panggilan SA terbesar beserta meja tujuan dan banner hijau \textbf{Counter Call Pembayaran}.
+  \item Panel kanan memisahkan \textbf{Antrian Booking (Prioritas)}, \textbf{Antrian Non-Booking}, dan daftar \textbf{Panggilan Terlewat} (dapat dipanggil ulang hingga jam tutup).
+  \item \textbf{Privasi Terjaga:} Tidak ada nama customer, nomor HP, model mobil, ataupun nomor PKB yang tampil di layar TV.
+\end{itemize}
+
+\capturefig{../assets/screenshots/08_tv_monitor_live.png}{0.96}{Monitor TV Showroom 16:9: panggilan aktif \texttt{B-003} Meja 1, Counter Call Pembayaran \texttt{B-002}, antrian menunggu Booking/Non-Booking, dan nol data PII.}{fig:tv}
+
+\section{Portal Admin dan Kepala Bengkel}
+Buka \texttt{/admin-dashboard.html} untuk mengakses 5 modul manajerial berikut:
+
+\subsection{Laporan KPI Waktu Tunggu dan Waktu Layanan per SA}
+Menampilkan 8 kartu ringkasan operasional harian, tabel performa terperinci per Service Advisor beserta visualisasi perbandingan rata-rata waktu tunggu dan durasi layanan, serta tombol \textbf{Export CSV}.
+
+\capturefig{../assets/screenshots/09_admin_kpi_per_sa.png}{0.96}{Admin Dashboard — Tab Laporan KPI per SA dengan ringkasan harian, grafik batang waktu tunggu/layanan, dan Export CSV.}{fig:admin_kpi}
+
+\subsection{Master Service Advisor dan Counter}
+Menambah atau mengubah SA, menetapkan nomor meja, mengaktifkan/menonaktifkan SA, serta mengatur flag \textbf{Khusus Booking}.
+
+\capturefig{../assets/screenshots/10_admin_master_sa.png}{0.96}{Admin Dashboard — Tab Master SA \& Meja untuk pengelolaan petugas dan pembatasan \textit{Khusus Booking}.}{fig:admin_sa}
+
+\subsection{Konfigurasi Cabang, Toleransi Booking (E2), Jam Tutup (E5), dan Suara TTS}
+Mengatur nama cabang, \textbf{Toleransi Booking} (\texttt{0} = tanpa batas, \texttt{1--7} = $\pm N$ hari), \textbf{Jam Tutup} (\texttt{17:00} WIB), jumlah monitor, kecepatan suara TTS, serta template kalimat panggilan lengkap dengan tombol uji suara langsung.
+
+\capturefig{../assets/screenshots/11_admin_branch_tts_config.png}{0.96}{Admin Dashboard — Tab Konfigurasi Cabang, Toleransi Booking (E2), Jam Tutup (E5), dan Template TTS.}{fig:admin_cfg}
+
+\subsection{Audit Log Sistem}
+Mencatat secara kronologis setiap aktivitas sensitif: \texttt{CheckIn}, \texttt{EditPlate} (E4), \texttt{Call}, \texttt{TransferSA} (E8), \texttt{StartService}, \texttt{Finish}, \texttt{CounterCall}, \texttt{MarkPaid}, \texttt{GateOut}, \texttt{AutoNoShow} (E5), dan \texttt{DailyResetCancel} (E9).
+
+\capturefig{../assets/screenshots/12_admin_audit_log.png}{0.96}{Admin Dashboard — Tab Audit Log menampilkan riwayat perubahan nopol, transfer SA, pembayaran, dan status antrian.}{fig:admin_audit}
+
+\subsection{Monitoring IDMS Sync, Simulasi Outage (E7), dan Trigger Manual Jobs}
+Memungkinkan Kepala Bengkel atau penilai menyimulasikan kondisi \textbf{IDMS DOWN} (menguji fallback lokal E7), memulihkan IDMS, memicu manual \texttt{IdmsRetrySyncJob}, \texttt{ClosingTimeNoShowJob (17:00)}, dan \texttt{DailyQueueResetJob (00:00)}, serta memeriksa tabel seluruh Service Queue yang telah diterima Mock IDMS API.
+
+\capturefig{../assets/screenshots/13_admin_idms_sync_jobs.png}{0.96}{Admin Dashboard — Tab IDMS Sync \& Scheduled Jobs lengkap dengan daftar Service Queue tersinkronisasi dan kontrol simulasi E5/E7/E9.}{fig:admin_idms}
+
+\section{Dokumentasi Interaktif OpenAPI Swagger}
+Seluruh endpoint Custom API D365, operasional antrian, Monitor TV, dan Admin tersedia secara interaktif pada \texttt{http://localhost:5000/swagger}.
+
+\capturefig{../assets/screenshots/14_swagger_openapi.png}{0.96}{Antarmuka OpenAPI Swagger untuk pengujian langsung seluruh endpoint REST dan Custom API.}{fig:swagger}
+
+% ==============================================================================
+% BAB 8: HASIL PENGUJIAN TEROTOMATISASI & VERIFIKASI KEAMANAN
+% ==============================================================================
+\chapter{Hasil Pengujian Terotomatisasi dan Verifikasi Keamanan}
+
+Seluruh pengujian dijalankan terhadap SQLite in-memory terisolasi melalui perintah \texttt{dotnet test TunasRidean.ServiceQueue.sln -c Release} dengan hasil \textbf{12 Passed, 0 Failed, 0 Skipped}.
+
+\begin{longtable}{@{}p{1.5cm}p{5.5cm}p{6.2cm}p{1.9cm}@{}}
+  \caption{Ringkasan Hasil 12 Automated Integration \& Security Tests (xUnit)} \label{tab:tests} \\
+  \toprule
+  \textbf{Test ID} & \textbf{Cakupan Uji} & \textbf{Hasil Verifikasi Teramati} & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Test ID} & \textbf{Cakupan Uji} & \textbf{Hasil Verifikasi Teramati} & \textbf{Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{TC-001} & Booking Hari Ini + Sync IDMS & \texttt{B 1234 XYZ} $\rightarrow$ \texttt{B-001}, \texttt{RSV-2026-00101}, \texttt{Synced} & \textbf{Pass} \\
+  \texttt{TC-002} & Toleransi Booking E2 \& Ganda E11 & \texttt{B 8888 TRN} pilih slot terdekat; toleransi \texttt{0} terima +14 hari & \textbf{Pass} \\
+  \texttt{TC-003} & Non-Booking WO \& Customer Baru E1 & \texttt{B 2468 NBK} tarik \texttt{PKB-2026-08812}; \texttt{D 9999 NEW} flag Baru & \textbf{Pass} \\
+  \texttt{TC-004} & Duplikat Check-In Hari Sama E3 & Check-in kedua ditolak HTTP \texttt{409} dengan nomor eksisting & \textbf{Pass} \\
+  \texttt{TC-005} & Edit Nopol E4 (\texttt{THREAT-004}) & Sukses + Audit Log sebelum dipanggil; ditolak \texttt{400} pasca-panggil & \textbf{Pass} \\
+  \texttt{TC-006} & Prioritas Booking \& Khusus Booking (\texttt{THREAT-001}) & \texttt{B-001} dipanggil sebelum \texttt{N-001}; SA Khusus Booking ditolak \texttt{403} pada Non-Booking & \textbf{Pass} \\
+  \texttt{TC-007} & Concurrency Lock E6 (\texttt{THREAT-005}) & 10 pemanggilan paralel simultan pada 1 tiket $\rightarrow$ tepat 1 sukses & \textbf{Pass} \\
+  \texttt{TC-008} & Siklus, Absent $\rightarrow$ NoShow E5, Transfer E8 & Aman pada \texttt{16:59}, auto \texttt{NoShow} pada \texttt{17:00}; Transfer tercatat di Audit Log & \textbf{Pass} \\
+  \texttt{TC-009} & Gate Out Retail QR vs Fleet (\texttt{THREAT-003}) & Retail belum lunas/tanpa QR/QR bekas ditolak; Retail QR lunas \& Fleet via nopol sukses & \textbf{Pass} \\
+  \texttt{TC-010} & IDMS Outage Fallback \& Retry E7 & Check-in tetap lokal (\texttt{PendingSync}); auto \texttt{Synced} setelah pulih & \textbf{Pass} \\
+  \texttt{TC-011} & Reset Harian 00:00 E9 \& KPI per SA & Tiket sisa kemarin ditutup \texttt{Cancelled}; counter mulai \texttt{B-001}; KPI akurat & \textbf{Pass} \\
+  \texttt{TC-012} & Privasi TV (\texttt{THREAT-002}), XSS (\texttt{THREAT-006}), FIFO E10 & Payload TV bebas PII IDMS; XSS ditolak/dibersihkan; \texttt{SequenceNo} monotonik & \textbf{Pass} \\
+\end{longtable}
+
+\section{Kesimpulan Kesiapan Evaluasi}
+Seluruh persyaratan fungsional, non-fungsional, 11 \textit{edge cases} (E1--E11), paket solusi Microsoft Dynamics 365 (\texttt{Unmanaged} \& \texttt{Managed} \texttt{.zip}), assembly Dataverse Plugins \texttt{net462} bertanda tangan kuat, 5 layar antarmuka responsif, dan dokumentasi arsitektur lengkap telah terbangun dan terverifikasi secara menyeluruh, siap untuk dievaluasi oleh tim teknis PT MSBU Konsultan Indonesia dan PT Tunas Ridean Tbk.
+
+\end{document}

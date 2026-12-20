@@ -3,7 +3,7 @@
 ## Audit status
 
 - **Current Audit Status:** **PASS_WITH_WARNINGS** *(Verified Snapshot — 2026-12-20)*
-- **Ringkasan:** Nol hard fail; seluruh build `.NET 8` + `net462` D365 Plugins (0 error, 0 warning), **12/12** automated integration & security tests (`TC-001`..`TC-012` & `THREAT-001`..`THREAT-006`), `pac solution pack` (`Unmanaged` & `Managed` `.zip`), dan live E2E HTTP/API smoke test lulus dengan bukti **Observed**. Status `PASS_WITH_WARNINGS` ditetapkan secara jujur karena: (1) API IDMS produksi Tunas Ridean belum tersedia (`Catatan #9`), dan (2) inspeksi visual browser interaktif pada viewport fisik masih bertanda `Not checked` di `UI_REVIEW_SCORECARD.md` (Chrome remote debugging belum terhubung).
+- **Ringkasan:** Nol hard fail; seluruh build `.NET 8` + `net462` D365 Plugins (0 error, 0 warning), **12/12** automated integration & security tests (`TC-001`..`TC-012` & `THREAT-001`..`THREAT-006`), `pac solution pack` (`Unmanaged` & `Managed` `.zip`), live E2E HTTP/API smoke test, inspeksi visual 14 screenshot HD frontend + 2 screenshot Power Apps Solutions, serta kompilasi PDF LaTeX hitam-putih ([TunasRidean_D365_ServiceQueue_Guide.pdf](../documentation/TunasRidean_D365_ServiceQueue_Guide.pdf)) lulus dengan bukti **Observed**. Status `PASS_WITH_WARNINGS` ditetapkan secara jujur karena spesifikasi API IDMS produksi Tunas Ridean belum tersedia (`Catatan #9`).
 
 ## Checks and evidence
 
@@ -15,7 +15,8 @@
 | `pac solution pack` (`Unmanaged` & `Managed` `.zip`) | **Pass** | `TunasRideanServiceQueue.zip` (36,026 bytes) & `TunasRideanServiceQueue_managed.zip` (36,027 bytes), 0 warning/error |
 | Live E2E HTTP & API Verification (`Host` di `http://localhost:5000`) | **Pass** | 5 halaman HTML + Swagger HTTP 200; Check-In `B-001` -> CallNext -> TV `HasPII=False` -> Start -> Finish -> CounterCall -> Paid QR -> GateOut `Allowed=True` -> KPI `Total=1, GateOut=1` |
 | Secret Scan | **Pass** | Nol password, token produksi, atau PII pelanggan asli di repositori |
-| Live Rendered Visual Browser Inspection (`UI-001`..`UI-005`) | **Not checked** | Markup, CSS, & HTTP 200 terverifikasi; render viewport visual menunggu review browser lokal oleh kandidat |
+| Live Rendered Visual Browser Inspection (`UI-001`..`UI-005`) | **Pass** | 14 screenshot HD frontend (`1440x980`, `1600x900`, `430x900`) & 2 screenshot Power Apps Solutions terverifikasi langsung (`assets/screenshots/`) |
+| Dokumentasi Development & Panduan Pengguna (XeLaTeX Monochrome PDF) | **Pass** | `documentation/TunasRidean_D365_ServiceQueue_Guide.pdf` terkompilasi bersih (Daftar Isi, Daftar Gambar, Daftar Tabel, 16 screenshot) |
 
 ## Findings
 

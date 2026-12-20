@@ -169,6 +169,22 @@
         if (prevSaId && advisors.some(a => a.id === prevSaId)) sel.value = prevSaId;
         updateSaBadge();
 
+        const qp = new URLSearchParams(window.location.search);
+        const qpFilter = qp.get("filter");
+        if (qpFilter && !window.__qpApplied) {
+          const fBtn = document.querySelector(`.tab-btn[data-filter="${qpFilter}"]`);
+          if (fBtn) {
+            document.querySelectorAll(".tab-btn[data-filter]").forEach(b => b.classList.remove("active"));
+            fBtn.classList.add("active");
+            currentFilter = qpFilter;
+          }
+        }
+        const qpSelect = qp.get("select");
+        if (qpSelect && !window.__qpApplied) {
+          const found = queues.find(q => q.queueNumber.toUpperCase() === qpSelect.toUpperCase());
+          if (found) selectedQueueId = found.id;
+          window.__qpApplied = true;
+        }
         if (!selectedQueueId && queues.length > 0) selectedQueueId = queues[0].id;
         renderQueueList();
         renderDetail();

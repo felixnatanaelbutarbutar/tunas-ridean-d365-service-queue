@@ -1,23 +1,54 @@
 # Tunas Ridean — Sistem Antrian Service Bengkel (Microsoft Dynamics 365 & .NET)
 
-Solusi **Sistem Antrian Service Bengkel** untuk **Tunas Ridean** yang dirancang native di atas **Microsoft Dynamics 365 (Dataverse, C# .NET Plugins & Custom APIs, Dual-Mode Web Resources, Solution Package)** dan **.NET 8**.
+Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi posisi **System Engineer .NET 365** via **PT MSBU Konsultan Indonesia**) yang dibangun native di atas **Microsoft Dynamics 365 (Dataverse, C# .NET Plugins & Custom APIs, Dual-Mode Web Resources, Solution Package)** dan **.NET 8**.
 
-> **Catatan Platform:** Sesuai arahan seleksi untuk posisi **System Engineer .NET 365 (klien Tunas Ridean)**, implementasi menggunakan **Microsoft Dynamics 365 + .NET** (mengabaikan instruksi Odoo).
+> **Dokumen Lengkap Development & Panduan Pengguna (PDF — Format LaTeX Hitam-Putih dengan Daftar Isi & 16 Tangkapan Layar Lengkap):**  
+> **[Unduh / Baca `TunasRidean_D365_ServiceQueue_Guide.pdf`](documentation/TunasRidean_D365_ServiceQueue_Guide.pdf)** (Source LaTeX: [`TunasRidean_D365_ServiceQueue_Guide.tex`](documentation/TunasRidean_D365_ServiceQueue_Guide.tex))
 
 ---
 
-## Fitur Utama & Cakupan Bisnis
+## Ringkasan Cepat untuk Penilai (Reviewer Guide)
 
-| Area | Implementasi |
-| --- | --- |
-| **Dynamics 365 Dataverse Solution** | Unpacked Solution (`d365-solution/src/`) & paket `pac solution pack` siap import (`Unmanaged` & `Managed` `.zip`) dengan publisher prefix `tr_`, Global OptionSets, Web Resources, & Dataverse Schema (`tr_branch`, `tr_serviceadvisor`, `tr_queuecounter`, `tr_servicequeue`, `tr_queueauditlog`, `tr_voiceannouncement`). |
-| **C# .NET Dynamics 365 Plugins (`net462`)** | Assembly strong-name signed (`TunasRidean.ServiceQueue.Plugins.dll`, `.snk`) berbasis `Microsoft.Xrm.Sdk`: Custom APIs `tr_CheckInVehicle`, `tr_CallNextQueue`, `tr_GateOutVehicle`, dan Pre-Operation Update Plugin (`ServiceQueuePreUpdatePlugin`). |
-| **Shared Rules Engine (`net8.0;net462`)** | `TunasRidean.ServiceQueue.Domain` menjaga aturan bisnis E1–E11, normalisasi nopol, format `B-001`/`N-001`, TTS Bahasa Indonesia, Gate Out Retail/Fleet, dan perhitungan KPI identik antara Dataverse Plugins & .NET 8 Runtime. |
-| **Mobile Security (Check-In & Gate Out)** | Layar HP responsif (`security-mobile.html`): Check-In via input nopol + inquiry IDMS, Daftar Hari Ini + Edit Nopol pra-panggil (**E4**), serta Gate Out via **Kamera QR Scanner** (Retail wajib lunas) & **Input Nopol** (Fleet boleh tanpa lunas). |
-| **Backend Service Advisor (SA)** | `sa-console.html` + Form Script `tr_servicequeue_form.js`: Login SA & Meja, `Panggil Berikutnya` prioritas Booking + pembatasan SA `Khusus Booking` + concurrency lock (**E6**), Panggil Ulang, Mulai Layani, Lengkapi Customer Baru (**E1**), Selesai (`Finish`), **Counter Call Pembayaran**, **QR Gate Pass**, Tidak Hadir (**E5**), Batal, & Transfer SA (**E8**). |
-| **Monitor TV (2 Layar + TTS Indonesia)** | `tv-monitor.html`: Sinkronisasi real-time via **SignalR** (2 layar identik: depan meja SA & ruang tunggu), **bebas PII IDMS** (hanya nomor antrian & meja — Catatan #8), dan **FIFO Web Speech TTS Bahasa Indonesia** (*"Nomor antrian B 3, kendaraan B 1234 XYZ, silakan menuju meja 2"* — **E10**). |
-| **Admin, Master & Laporan KPI per SA** | `admin-dashboard.html`: Master Cabang (toleransi booking `0..7` hari **E2**, jam tutup `17:00` **E5**, setting TTS), Master SA (`Khusus Booking`), **Laporan KPI Waktu Tunggu & Waktu Layanan per SA + Export CSV**, Audit Log, Simulator Outage IDMS (**E7**), & Trigger Jobs (**E5/E7/E9**). |
-| **Mock IDMS Web API & Scheduled Jobs** | `TunasRidean.ServiceQueue.MockIdmsApi` (`.NET 8`) + `QueueMaintenanceHostedService` (`DailyQueueResetJob` 00:00 **E9**, `ClosingTimeNoShowJob` 17:00 **E5**, `IdmsRetrySyncJob` tiap 15 detik **E7**). |
+| Item | Status & Bukti | Lokasi |
+| --- | --- | --- |
+| **Platform** | Microsoft Dynamics 365 (Dataverse) + C# `.NET Framework 4.6.2` Plugins + `.NET 8 LTS` | [`TunasRidean.ServiceQueue.sln`](TunasRidean.ServiceQueue.sln) |
+| **Paket Solusi D365** | `pac solution pack` (0 warning/error) — Unmanaged & Managed `.zip` | [`d365-solution/dist/`](d365-solution/dist/) |
+| **C# Dataverse Plugins** | Strong-name signed (`.snk`), `net462` (`Microsoft.Xrm.Sdk`), 3 Custom APIs + PreUpdate | [`src/TunasRidean.ServiceQueue.Plugins/`](src/TunasRidean.ServiceQueue.Plugins/) |
+| **Automated Tests** | **12/12 Passed** (`xUnit`: E1–E11, Concurrency Lock 10 SA E6, Privasi TV, Gate Out) | [`tests/TunasRidean.ServiceQueue.Tests/`](tests/TunasRidean.ServiceQueue.Tests/) |
+| **Frontend Dual-Mode** | 5 layar (Portal, Security Desktop & HP, SA Console, Monitor TV x2 + TTS ID, Admin KPI) | [`src/TunasRidean.ServiceQueue.WebResources/`](src/TunasRidean.ServiceQueue.WebResources/) |
+| **Dokumentasi Lengkap** | PDF LaTeX 33+ hlm + 21 dokumen arsitektur kanonis + 4 companion handoff artifacts | [`documentation/`](documentation/) · [`docs/README.md`](docs/README.md) |
+
+---
+
+## Pratinjau Antarmuka Frontend (Live Captures)
+
+### 1. Portal Utama & Pos Security (Desktop 2-Kolom + Responsif Mobile HP)
+| Portal Launcher | Pos Security Check-In & Daftar Hari Ini (E4) |
+| :---: | :---: |
+| ![Portal Launcher](assets/screenshots/01_portal_launcher.png) | ![Security Check-In Desktop](assets/screenshots/02_security_checkin_desktop.png) |
+
+| Pos Security — Mode Layar HP | Pos Security — Gate Out (QR Retail & Fleet PKB) |
+| :---: | :---: |
+| <img src="assets/screenshots/03_security_mobile_phone.png" width="260" alt="Security Mobile Phone View" /> | ![Security Gate Out](assets/screenshots/04_security_gateout_qr_fleet.png) |
+
+### 2. Backend Service Advisor (Prioritas Booking, QR Gate Pass & Customer Baru E1)
+| SA Console — Panggil Berikutnya & Detail IDMS | SA Console — Finish, Counter Call & QR Gate Pass |
+| :---: | :---: |
+| ![SA Console Active Call](assets/screenshots/05_sa_console_active_call.png) | ![SA Console QR Gate Pass](assets/screenshots/06_sa_console_qr_gatepass.png) |
+
+### 3. Monitor TV Showroom (2 Layar SignalR + Suara TTS Bahasa Indonesia, Nol PII)
+![Monitor TV Live](assets/screenshots/08_tv_monitor_live.png)
+
+### 4. Portal Admin & Kepala Bengkel (KPI per SA, Audit Log, IDMS Sync) & Power Apps Solutions
+| Laporan KPI Waktu Tunggu & Layanan per SA | Audit Log & IDMS Sync / Scheduled Jobs |
+| :---: | :---: |
+| ![Admin KPI per SA](assets/screenshots/09_admin_kpi_per_sa.png) | ![Admin IDMS Sync & Jobs](assets/screenshots/13_admin_idms_sync_jobs.png) |
+
+| Microsoft Power Apps / Dataverse Solutions | OpenAPI Swagger Documentation |
+| :---: | :---: |
+| ![Power Apps Solutions](assets/screenshots/15_powerapps_d365_solutions.png) | ![Swagger OpenAPI](assets/screenshots/14_swagger_openapi.png) |
+
+*(Seluruh 16 tangkapan layar resolusi tinggi tersedia di [`assets/screenshots/`](assets/screenshots/) dan dijelaskan lengkap langkah-demi-langkah di [`TunasRidean_D365_ServiceQueue_Guide.pdf`](documentation/TunasRidean_D365_ServiceQueue_Guide.pdf).)*
 
 ---
 
@@ -26,22 +57,25 @@ Solusi **Sistem Antrian Service Bengkel** untuk **Tunas Ridean** yang dirancang 
 Prasyarat: **.NET 8 SDK**
 
 ```powershell
-# 1. Build seluruh solution (.NET 8 + net462 D365 Plugins)
+# 1. Clone repositori
+git clone https://github.com/felixnatanaelbutarbutar/tunas-ridean-d365-service-queue.git
+cd tunas-ridean-d365-service-queue
+
+# 2. Build seluruh solution (.NET 8 + net462 Dynamics 365 Plugins)
 dotnet build TunasRidean.ServiceQueue.sln -c Release
 
-# 2. Jalankan seluruh automated tests (12/12 integration & security tests covering E1–E11)
+# 3. Jalankan seluruh 12 automated tests (E1–E11, Concurrency E6, Security)
 dotnet test TunasRidean.ServiceQueue.sln -c Release --verbosity normal
 
-# 3. Jalankan Local Dynamics 365 Runtime Host + Embedded Mock IDMS + 4 Web UIs + Swagger
+# 4. Jalankan Local Dynamics 365 Runtime Host + Embedded Mock IDMS + 5 Web UIs + Swagger
 dotnet run --project src/TunasRidean.ServiceQueue.Host
 ```
 
-Lalu buka browser:
-- **Portal Launcher & Panduan Uji:** `http://localhost:5000`
-- **Mobile Security (Check-In & Gate Out):** `http://localhost:5000/security-mobile.html`
-- **Backend Service Advisor (SA Console):** `http://localhost:5000/sa-console.html`
-- **Monitor TV #1 (Depan Meja SA):** `http://localhost:5000/tv-monitor.html?screen=1`
-- **Monitor TV #2 (Ruang Tunggu):** `http://localhost:5000/tv-monitor.html?screen=2`
+Akses di browser:
+- **Portal Utama & Panduan Data Uji:** `http://localhost:5000`
+- **Pos Security (Check-In, Edit Nopol E4 & Gate Out QR/Fleet):** `http://localhost:5000/security-mobile.html`
+- **Service Advisor Console:** `http://localhost:5000/sa-console.html`
+- **Monitor TV #1 (Depan Meja SA) & #2 (Ruang Tunggu):** `http://localhost:5000/tv-monitor.html?screen=1` & `?screen=2`
 - **Admin & Laporan KPI per SA:** `http://localhost:5000/admin-dashboard.html`
 - **Swagger OpenAPI:** `http://localhost:5000/swagger`
 
@@ -50,11 +84,11 @@ Lalu buka browser:
 ## Deployment ke Microsoft Dynamics 365 (Dataverse)
 
 ```powershell
-# 1. Login ke environment Dynamics 365 / Dataverse
+# 1. Autentikasi ke environment Dynamics 365 / Power Platform
 pac auth create --environment https://<your-org>.crm5.dynamics.com
 
-# 2. Import Solution (Unmanaged untuk Dev atau Managed untuk UAT/Prod)
-pac solution import --path d365-solution/dist/TunasRideanServiceQueue_unmanaged.zip --activate-plugins --force-overwrite
+# 2. Import Solution (Unmanaged untuk Dev, atau _managed.zip untuk UAT/Prod)
+pac solution import --path d365-solution/dist/TunasRideanServiceQueue.zip --activate-plugins --force-overwrite
 
 # 3. Publish Customizations
 pac solution publish
@@ -64,38 +98,47 @@ Registrasikan assembly strong-name signed `src/TunasRidean.ServiceQueue.Plugins/
 - Custom APIs: `tr_CheckInVehicle`, `tr_CallNextQueue`, `tr_GateOutVehicle`
 - Pre-Operation Update Step pada `tr_servicequeue`: `ServiceQueuePreUpdatePlugin`
 
-Detail lengkap tersedia di [docs/OPERATIONS.md](docs/OPERATIONS.md).
+---
+
+## Cakupan Alur Bisnis & Edge Cases (E1–E11)
+
+| Kode | Skenario | Implementasi & Uji |
+| --- | --- | --- |
+| **E1** | Nopol tidak ditemukan di IDMS (Customer Baru) | Tiket Non-Booking + flag `Customer Baru`; dilengkapi inline oleh SA (`TC-003`) |
+| **E2** | Booking datang lebih awal/terlambat/beda hari | Config `BookingToleranceDays`: `0` = tanpa batas, `1..7` = ±N hari (`TC-002`) |
+| **E3** | Nopol sama check-in dua kali di hari sama | Ditolak HTTP `409` dengan nomor antrian eksisting (`TC-004`) |
+| **E4** | Salah ketik nomor polisi | Edit diizinkan hanya sebelum dipanggil + otomatis tercatat di Audit Log (`TC-005`) |
+| **E5** | Customer tidak hadir saat dipanggil | Status `Absent` bisa dipanggil ulang s/d jam tutup `17:00`, lalu auto `NoShow` (`TC-008`) |
+| **E6** | Dua SA klik `Panggil Berikutnya` bersamaan | Optimistic concurrency (`IfRowVersionMatches`) & atomic lock (`TC-007`: 10 SA paralel -> 1 klaim) |
+| **E7** | API IDMS down / timeout | Fallback lokal (`Belum Terverifikasi` / `PendingSync`) + `IdmsRetrySyncJob` otomatis (`TC-010`) |
+| **E8** | Customer pindah SA / SA berhalangan | Fitur Transfer SA + Audit Log + sinkronisasi ulang IDMS (`TC-008`) |
+| **E9** | Antrian masih menunggu saat reset 00:00 | `DailyQueueResetJob` menutup sisa antrian sebagai `Cancelled` & counter mulai `001` (`TC-011`) |
+| **E10** | Beberapa panggilan suara bersamaan | Monotonic `SequenceNo` + FIFO Web Speech API Queue `id-ID` (`TC-012`) |
+| **E11** | Booking ganda nopol sama di hari sama | Otomatis memilih reservasi dengan jam terdekat (`TC-002`) |
 
 ---
 
-## Data Uji Sintetis Mock IDMS (Skenario E1–E11)
+## Data Uji Sintetis Mock IDMS
 
 | Nomor Polisi | Skenario | Hasil yang Diharapkan |
 | --- | --- | --- |
-| `B 1234 XYZ` | Booking Hari Ini (Retail) | Tiket `B-001`, Retail wajib lunas + scan QR Gate Pass untuk Gate Out |
-| `B 8888 TRN` | **E11** Booking Ganda Hari Sama | Memilih reservasi dengan jam terdekat (`RSV-2026-00102B`) |
+| `B 1234 XYZ` | Booking Hari Ini (Retail) | Tiket `B-xxx`, Retail wajib lunas + scan QR Gate Pass untuk Gate Out |
+| `B 8888 TRN` | **E11** Booking Ganda Hari Sama | Otomatis memilih reservasi dengan jam terdekat (`RSV-2026-00102B`) |
 | `B 5678 E2T` | **E2** Booking +2 Hari | Booking bila toleransi `>= 2` atau `0`; Non-Booking bila toleransi `1` |
-| `B 9012 FAR` | **E2** Booking +14 Hari | Booking **hanya** bila Admin mengatur toleransi `0` (tanpa batas) |
+| `B 9012 FAR` | **E2** Booking +14 Hari | Booking **hanya** bila toleransi diatur `0` (tanpa batas) |
 | `B 7777 FLT` | Booking **Fleet** | Gate Out via input nopol **diizinkan tanpa lunas** (cek PKB Fleet IDMS) |
-| `B 2468 NBK` | Non-Booking dikenal IDMS | Tiket `N-001`, menarik data kendaraan & WO PKB terakhir (`PKB-2026-08812`) |
+| `B 2468 NBK` | Non-Booking dikenal IDMS | Tiket `N-xxx`, menarik data Vehicle Info & WO PKB terakhir (`PKB-2026-08812`) |
 | `B 3344 FLX` | Non-Booking **Fleet** | Gate Out via input nopol tanpa QR/lunas |
 | `D 9999 NEW` | **E1** Customer Baru | Tiket `N-xxx` + flag `Customer Baru`, dilengkapi SA di `sa-console.html` |
 
 ---
 
-## Dokumentasi Arsitektur & Handoff Suite
+## Peta Struktur Repositori & Dokumentasi Arsitektur
 
-Repositori ini dilengkapi **21 dokumen arsitektur kanonis** (`docs/`) dan **4 standalone handoff artifacts** (`planning/architect-docs-engine/`):
-
-- **Architecture Documentation Hub:** [docs/README.md](docs/README.md)
-- **Product Requirements (`REQ-001`..`REQ-010`, `NFR-001`..`NFR-006`):** [docs/PRD.md](docs/PRD.md)
-- **Dataverse Data Model & ERD:** [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
-- **API & Custom API Contracts:** [docs/API_CONTRACT.md](docs/API_CONTRACT.md)
-- **Security Threat Model:** [docs/SECURITY.md](docs/SECURITY.md)
-- **Testing & Audit Report:** [docs/TESTING.md](docs/TESTING.md) | [docs/_AUDIT_REPORT.md](docs/_AUDIT_REPORT.md)
-- **Traceability Matrix:** [docs/TRACEABILITY.md](docs/TRACEABILITY.md)
-- **Companion Handoff Pack:**
-  - [planning/architect-docs-engine/DECISION_REGISTER.md](planning/architect-docs-engine/DECISION_REGISTER.md)
-  - [planning/architect-docs-engine/IMPLEMENTATION_BACKLOG.md](planning/architect-docs-engine/IMPLEMENTATION_BACKLOG.md)
-  - [planning/architect-docs-engine/SECURITY_VERIFICATION_MATRIX.md](planning/architect-docs-engine/SECURITY_VERIFICATION_MATRIX.md)
-  - [planning/architect-docs-engine/UI_REVIEW_SCORECARD.md](planning/architect-docs-engine/UI_REVIEW_SCORECARD.md)
+- **PDF Development & User Guide (Monochrome LaTeX):** [`documentation/TunasRidean_D365_ServiceQueue_Guide.pdf`](documentation/TunasRidean_D365_ServiceQueue_Guide.pdf)
+- **21 Dokumen Arsitektur Kanonis (`docs/`):** [`docs/README.md`](docs/README.md) ([PRD](docs/PRD.md) · [Data Model](docs/DATA_MODEL.md) · [API Contract](docs/API_CONTRACT.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Traceability](docs/TRACEABILITY.md) · [Operations](docs/OPERATIONS.md) · [Audit Report](docs/_AUDIT_REPORT.md))
+- **4 Companion Handoff Artifacts (`planning/architect-docs-engine/`):**
+  - [Decision Register](planning/architect-docs-engine/DECISION_REGISTER.md)
+  - [Implementation Backlog](planning/architect-docs-engine/IMPLEMENTATION_BACKLOG.md)
+  - [Security Verification Matrix](planning/architect-docs-engine/SECURITY_VERIFICATION_MATRIX.md)
+  - [UI Review Scorecard](planning/architect-docs-engine/UI_REVIEW_SCORECARD.md)

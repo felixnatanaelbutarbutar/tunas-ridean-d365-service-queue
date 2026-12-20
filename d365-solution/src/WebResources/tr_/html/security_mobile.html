@@ -447,7 +447,17 @@
       document.getElementById("startCameraBtn").addEventListener("click", startCamera);
       document.getElementById("stopCameraBtn").addEventListener("click", stopCamera);
 
-      loadTodayList();
+      // Deep-link support (?tab=gateout&phone=1)
+      const qp = new URLSearchParams(window.location.search);
+      if (qp.get("phone") === "1") {
+        document.body.classList.add("phone-preview");
+        togglePhoneBtn.textContent = "Kembali ke Layar Penuh";
+      }
+      if (qp.get("tab") === "gateout") {
+        document.querySelector('.tab-btn[data-tab="gateout"]')?.click();
+      } else {
+        loadTodayList();
+      }
     })();
   </script>
 </body>

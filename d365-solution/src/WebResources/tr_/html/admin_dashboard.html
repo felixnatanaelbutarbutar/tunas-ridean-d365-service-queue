@@ -392,7 +392,14 @@
       document.getElementById("refreshAuditBtn").addEventListener("click", loadAudit);
 
       async function refreshAll() { await Promise.all([loadKpi(), loadAdvisors(), loadConfig(), loadAudit(), loadIdms()]); }
-      refreshAll();
+      const qpTab = new URLSearchParams(window.location.search).get("tab");
+      if (qpTab) {
+        const tBtn = document.querySelector(`.tab-btn[data-tab="${qpTab}"]`);
+        if (tBtn) tBtn.click();
+        else refreshAll();
+      } else {
+        refreshAll();
+      }
     })();
   </script>
 </body>
