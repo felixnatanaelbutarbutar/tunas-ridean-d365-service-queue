@@ -6,7 +6,7 @@
   - `TunasRidean.ServiceQueue.Host` (`http://localhost:5000`) - melayani 4 Web Resources, REST API, Swagger UI (`/swagger`), SignalR Hub (`/hubs/queue`), Embedded Mock IDMS API, SQLite database lokal (`data/servicequeue.db`), dan 3 Scheduled Background Services.
   - `TunasRidean.ServiceQueue.MockIdmsApi` (opsional berdiri sendiri di `http://localhost:5100`) - dapat diaktifkan dengan mengisi `Idms:BaseUrl` di `appsettings.json`.
 - **Microsoft Dynamics 365 / Power Platform Target Topology (Proposed):**
-  - Dataverse Environment (Developer / Sandbox / Production) yang meng-import `d365-solution/dist/TunasRideanServiceQueue_unmanaged.zip` atau `_managed.zip`.
+  - Dataverse Environment (Developer / Sandbox / Production) yang meng-import `d365-solution/dist/TunasRideanServiceQueue.zip` (Unmanaged) atau `TunasRideanServiceQueue_managed.zip` (Managed).
   - Plugin Assembly `TunasRidean.ServiceQueue.Plugins.dll` (`net462`, strong-name signed) diregistrasikan via Plugin Registration Tool / `pac plugin push` dengan step Pre-Operation Update (`tr_servicequeue`) dan 3 Custom APIs (`tr_CheckInVehicle`, `tr_CallNextQueue`, `tr_GateOutVehicle`).
   - Azure Functions Timer Trigger / Power Automate Scheduled Cloud Flows menjalankan job 00:00 (E9), 17:00 (E5), dan retry IDMS tiap 1–5 menit (E7).
 
@@ -32,8 +32,8 @@ Buka `http://localhost:5000` untuk memilih peran: Security Mobile, SA Console, M
 # 1. Authenticate ke environment Dataverse target
 pac auth create --environment https://<org>.crm5.dynamics.com
 
-# 2. Import Solution (Unmanaged untuk Dev, Managed untuk UAT/Prod)
-pac solution import --path d365-solution/dist/TunasRideanServiceQueue_unmanaged.zip --activate-plugins --force-overwrite
+# 2. Import Solution (Unmanaged untuk Dev, atau _managed.zip untuk UAT/Prod)
+pac solution import --path d365-solution/dist/TunasRideanServiceQueue.zip --activate-plugins --force-overwrite
 
 # 3. Publish semua customizations
 pac solution publish

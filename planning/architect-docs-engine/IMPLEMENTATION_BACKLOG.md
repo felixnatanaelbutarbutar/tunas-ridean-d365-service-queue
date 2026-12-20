@@ -110,7 +110,7 @@ None identified from the inspected scope for technical submission. External prod
 - **Acceptance checks:**
   1. **Setup:** `pac` CLI v1.44.2 siap.
   2. **Action:** Jalankan `pac solution pack` untuk `Unmanaged` dan `Managed`.
-  3. **Expected:** Kedua file `TunasRideanServiceQueue_unmanaged.zip` dan `TunasRideanServiceQueue_managed.zip` terbentuk valid tanpa error XML.
+  3. **Expected:** Kedua file `TunasRideanServiceQueue.zip` (Unmanaged) dan `TunasRideanServiceQueue_managed.zip` (Managed) terbentuk valid tanpa error XML.
   4. **Negative case:** Validasi struktur `solution.xml` & `customizations.xml` bebas tag rusak.
 - **Verification and evidence:** Not run.
 - **Owner:** Felix Natanael Butarbutar

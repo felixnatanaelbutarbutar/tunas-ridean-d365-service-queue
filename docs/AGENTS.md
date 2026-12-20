@@ -34,8 +34,7 @@ dotnet build TunasRidean.ServiceQueue.sln -c Release
 dotnet test TunasRidean.ServiceQueue.sln -c Release --verbosity normal
 
 # Pack Dynamics 365 Solution (Unmanaged & Managed ZIP)
-pac solution pack --zipfile d365-solution/dist/TunasRideanServiceQueue_unmanaged.zip --folder d365-solution/src --packagetype Unmanaged
-pac solution pack --zipfile d365-solution/dist/TunasRideanServiceQueue_managed.zip --folder d365-solution/src --packagetype Managed
+pac solution pack --zipfile d365-solution/dist/TunasRideanServiceQueue.zip --folder d365-solution/src --packagetype Both --clobber
 
 # Jalankan aplikasi lokal (Host + Embedded Mock IDMS + 4 UI Web Resources + Swagger)
 dotnet run --project src/TunasRidean.ServiceQueue.Host
