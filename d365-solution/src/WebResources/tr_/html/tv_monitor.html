@@ -6,140 +6,521 @@
   <title>Monitor TV Antrian Service Bengkel - Tunas Ridean</title>
   <link rel="stylesheet" href="css/tr_theme.css" />
   <style>
+    :root {
+      --tv-bg: #050A14;
+      --tv-panel: #0A1324;
+      --tv-panel-elev: #0F1C33;
+      --tv-gold: #D4B06A;
+      --tv-gold-dim: rgba(212, 176, 106, 0.28);
+      --tv-gold-bg: rgba(212, 176, 106, 0.10);
+      --tv-border: rgba(255, 255, 255, 0.08);
+      --tv-text: #F8FAFC;
+      --tv-muted: #8FA0B8;
+      --tv-emerald: #34D399;
+      --tv-emerald-bg: rgba(16, 185, 129, 0.11);
+      --tv-emerald-border: rgba(52, 211, 153, 0.36);
+      --tv-crimson: #D92634;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(circle at 22% 28%, #0E1D38 0%, #050A14 62%);
+      color: var(--tv-text);
+      overflow-x: hidden;
+    }
+
     body {
-      background: #060C18;
-      color: #F8FAFC;
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      min-height: 100vh;
     }
+
+    /* Top Architectural Showroom Header */
     .tv-header {
-      background: #091326;
-      border-bottom: 1px solid rgba(200, 162, 82, 0.35);
-      padding: 16px 32px;
+      background: rgba(7, 13, 25, 0.92);
+      border-bottom: 1px solid var(--tv-gold-dim);
+      padding: 14px 36px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 20px;
       flex-wrap: wrap;
     }
-    .tv-brand { display: flex; align-items: center; gap: 16px; }
-    .tv-emblem {
-      width: 46px; height: 46px; border-radius: 12px;
-      background: linear-gradient(145deg, #132A4F, #071120);
-      border: 1px solid rgba(200, 162, 82, 0.6);
-      color: var(--tr-gold);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 16px; letter-spacing: 0.08em;
-    }
-    .tv-title { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
-    .tv-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .tv-clock { font-family: var(--tr-mono); font-size: 22px; font-weight: 700; color: var(--tr-gold); letter-spacing: 0.04em; }
 
+    .tv-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .tv-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #162B50 0%, #081224 100%);
+      border: 1px solid rgba(212, 176, 106, 0.65);
+      color: var(--tv-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      box-shadow: 0 0 24px rgba(212, 176, 106, 0.12);
+    }
+
+    .tv-branch-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--tv-gold);
+      margin-bottom: 2px;
+    }
+
+    .tv-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .tv-header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tv-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--tv-border);
+      color: #CBD5E1;
+    }
+
+    .tv-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+    }
+    .tv-dot.live { background: #22C55E; box-shadow: 0 0 10px rgba(34, 197, 94, 0.75); }
+
+    .tv-audio-btn {
+      background: var(--tv-gold-bg);
+      color: var(--tv-gold);
+      border: 1px solid rgba(212, 176, 106, 0.5);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: var(--tr-font);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tv-audio-btn:hover { background: rgba(212, 176, 106, 0.2); }
+    .tv-audio-btn.active {
+      background: var(--tv-emerald-bg);
+      color: var(--tv-emerald);
+      border-color: var(--tv-emerald-border);
+    }
+
+    .tv-time-block {
+      text-align: right;
+      padding-left: 16px;
+      border-left: 1px solid var(--tv-border);
+    }
+    .tv-date {
+      font-size: 11px;
+      color: var(--tv-muted);
+      letter-spacing: 0.04em;
+    }
+    .tv-clock {
+      font-family: var(--tr-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.05em;
+      line-height: 1.15;
+    }
+
+    /* Main 16:9 Showroom Stage */
     .tv-main {
       flex: 1;
-      padding: 24px 32px;
+      padding: 24px 36px 20px;
       display: grid;
-      grid-template-columns: 1.12fr 1fr;
-      gap: 24px;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 28px;
+      min-height: 0;
     }
-    @media (max-width: 1024px) { .tv-main { grid-template-columns: 1fr; padding: 18px; } }
+    @media (max-width: 1080px) {
+      .tv-main { grid-template-columns: 1fr; padding: 18px; }
+      .tv-header { padding: 12px 18px; }
+    }
 
-    .hero-card {
-      background: linear-gradient(160deg, #0E1D37 0%, #091326 100%);
-      border: 1px solid rgba(200, 162, 82, 0.35);
-      border-radius: 20px;
-      padding: 34px;
+    /* Left: Monumental Current Call Stage */
+    .hero-stage {
+      background: linear-gradient(165deg, rgba(16, 30, 56, 0.94) 0%, rgba(8, 16, 31, 0.98) 100%);
+      border: 1px solid var(--tv-gold-dim);
+      border-radius: 24px;
+      padding: 32px 36px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.6);
-    }
-    .hero-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.22em; color: var(--tr-gold); font-weight: 700; }
-    .hero-number {
-      font-family: var(--tr-mono);
-      font-size: clamp(72px, 10vw, 128px);
-      font-weight: 800;
-      color: #FFFFFF;
-      line-height: 1;
-      margin: 18px 0 14px;
-      letter-spacing: 0.03em;
-    }
-    .hero-counter {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--tr-crimson);
-      color: #FFFFFF;
-      font-size: clamp(20px, 2.5vw, 30px);
-      font-weight: 700;
-      padding: 12px 26px;
-      border-radius: 12px;
-      margin-top: 8px;
-      letter-spacing: 0.01em;
+      box-shadow: 0 32px 72px -28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
     }
 
-    .payment-banner {
-      margin-top: 24px;
-      background: rgba(15, 118, 110, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      border-radius: 14px;
-      padding: 16px 22px;
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent 0%, var(--tv-gold) 30%, var(--tv-gold) 70%, transparent 100%);
+      opacity: 0.85;
     }
-    .payment-banner-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #6EE7B7; font-weight: 700; }
-    .payment-banner-num { font-family: var(--tr-mono); font-size: 36px; font-weight: 800; color: #FFFFFF; margin-top: 4px; }
 
-    .voice-bar {
-      margin-top: 20px;
-      background: rgba(6, 12, 24, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13.5px;
-      color: #CBD5E1;
+    .hero-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--tv-border);
     }
 
-    .panels-col { display: grid; grid-template-rows: 1fr 1fr auto; gap: 18px; }
-    .queue-panel {
-      background: #0C182E;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 18px;
-      padding: 20px 22px;
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--tv-gold);
+    }
+
+    .hero-center {
+      flex: 1;
       display: flex;
       flex-direction: column;
-    }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .panel-title-booking { color: var(--tr-gold); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800; margin: 0; }
-    .panel-title-nonbooking { color: #CBD5E1; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800; margin: 0; }
-    .ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
-    .tv-ticket {
-      background: #060C18;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      padding: 14px 10px;
+      align-items: center;
+      justify-content: center;
       text-align: center;
+      padding: 18px 0 22px;
+    }
+
+    .hero-number {
       font-family: var(--tr-mono);
-      font-size: 26px;
+      font-size: clamp(92px, 11.2vw, 152px);
       font-weight: 800;
       color: #FFFFFF;
+      line-height: 0.98;
+      letter-spacing: 0.04em;
+      text-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      margin: 6px 0 22px;
     }
-    .tv-ticket.booking { border-color: rgba(200, 162, 82, 0.55); color: #F5E1B0; }
-    .tv-ticket-sub { font-family: var(--tr-font); font-size: 11px; font-weight: 600; color: #64748B; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
 
-    .tv-footer {
-      background: #091326;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      padding: 10px 32px;
-      font-size: 12px;
-      color: #64748B;
+    /* Architectural Destination Plinth (Luxury Hotel/Showroom Style) */
+    .destination-plinth {
+      display: inline-flex;
+      align-items: stretch;
+      background: rgba(5, 10, 20, 0.78);
+      border: 1px solid rgba(212, 176, 106, 0.45);
+      border-radius: 16px;
+      overflow: hidden;
+      min-width: 340px;
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .dest-accent {
+      width: 6px;
+      background: var(--tv-crimson);
+    }
+
+    .dest-label {
+      padding: 14px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+      border-right: 1px solid var(--tv-border);
+    }
+    .dest-label span:first-child {
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--tv-muted);
+      font-weight: 700;
+    }
+    .dest-label span:last-child {
+      font-size: 14px;
+      color: #E2E8F0;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .dest-value {
+      padding: 14px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 800;
+      color: var(--tv-gold);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Dedicated Payment Counter Call Card */
+    .payment-card {
+      background: var(--tv-emerald-bg);
+      border: 1px solid var(--tv-emerald-border);
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .payment-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .payment-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--tv-emerald);
+    }
+    .payment-sub {
+      font-size: 15px;
+      font-weight: 600;
+      color: #E2F8EE;
+    }
+    .payment-number {
+      font-family: var(--tr-mono);
+      font-size: 40px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+      padding: 4px 18px;
+      background: rgba(5, 10, 20, 0.55);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 12px;
+    }
+
+    /* Right: Structured Waiting Queue Panels */
+    .boards-col {
+      display: grid;
+      grid-template-rows: 1fr 1fr auto;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .board-card {
+      background: rgba(10, 19, 36, 0.92);
+      border: 1px solid var(--tv-border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.65);
+    }
+
+    .board-card.booking-board {
+      border-color: var(--tv-gold-dim);
+      background: linear-gradient(160deg, rgba(16, 28, 51, 0.95) 0%, rgba(10, 19, 36, 0.96) 100%);
+    }
+
+    .board-head {
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--tv-border);
+    }
+
+    .board-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
       gap: 10px;
+    }
+
+    .board-title-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+    .dot-gold { background: var(--tv-gold); }
+    .dot-silver { background: #94A3B8; }
+    .dot-amber { background: #F59E0B; }
+
+    .board-count {
+      font-family: var(--tr-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--tv-border);
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+
+    .tv-tile {
+      background: rgba(5, 10, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    .tv-tile.booking {
+      border-color: rgba(212, 176, 106, 0.42);
+      background: linear-gradient(180deg, rgba(212, 176, 106, 0.10) 0%, rgba(5, 10, 20, 0.85) 100%);
+    }
+
+    .tv-tile.next-up {
+      border-color: var(--tv-gold);
+      box-shadow: 0 0 22px rgba(212, 176, 106, 0.14);
+    }
+
+    .tv-tile-num {
+      font-family: var(--tr-mono);
+      font-size: 32px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .tv-tile.booking .tv-tile-num {
+      color: #F7E5BE;
+    }
+
+    .tv-tile-tag {
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--tv-muted);
+    }
+
+    .tv-tile.next-up .tv-tile-tag {
+      color: var(--tv-gold);
+    }
+
+    .empty-board {
+      grid-column: 1 / -1;
+      padding: 24px 12px;
+      text-align: center;
+      color: #64748B;
+      font-size: 14px;
+      border: 1px dashed rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+    }
+
+    /* Absent Tray */
+    .absent-card {
+      background: rgba(10, 19, 36, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 16px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .absent-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .absent-pill {
+      font-family: var(--tr-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: #FDE68A;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      padding: 5px 14px;
+      border-radius: 10px;
+    }
+
+    /* Bottom Full-Width Voice Broadcast & Lounge Footer */
+    .tv-bottom {
+      background: rgba(7, 13, 25, 0.96);
+      border-top: 1px solid var(--tv-border);
+      padding: 12px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .voice-ticker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #E2E8F0;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .voice-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--tv-gold);
+      background: var(--tv-gold-bg);
+      border: 1px solid var(--tv-gold-dim);
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--tv-muted);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -148,71 +529,102 @@
     <div class="tv-brand">
       <div class="tv-emblem">TR</div>
       <div>
-        <h1 class="tv-title" id="branchTitle">Tunas Ridean Service Bengkel</h1>
-        <div style="font-size:12.5px; color:#94A3B8;" id="screenLabel">Monitor Display Ruang Tunggu</div>
+        <div class="tv-branch-eyebrow" id="screenLabel">Monitor #1 &middot; Depan Meja Service Advisor</div>
+        <h1 class="tv-title" id="branchTitle">Tunas Toyota Kebayoran Lama</h1>
       </div>
     </div>
-    <div class="tv-meta">
-      <button id="audioToggleBtn" type="button" class="btn btn-gold btn-sm">Aktifkan Suara TTS (id-ID)</button>
-      <span id="connBadge" class="badge badge-warning">Menghubungkan...</span>
-      <span class="tv-clock" id="tvClock">--:--:--</span>
+
+    <div class="tv-header-right">
+      <button id="audioToggleBtn" type="button" class="tv-audio-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span id="audioBtnText">Aktifkan Suara TTS</span>
+      </button>
+      <div class="tv-status-pill" id="connPill">
+        <span class="tv-dot" id="connDot"></span>
+        <span id="connText">Menghubungkan...</span>
+      </div>
+      <div class="tv-time-block">
+        <div class="tv-date" id="tvDate">-</div>
+        <div class="tv-clock" id="tvClock">--:--:--</div>
+      </div>
     </div>
   </header>
 
   <main class="tv-main">
-    <section class="hero-card" aria-live="polite">
-      <div>
-        <div class="hero-label">Sedang Dipanggil &middot; Penerimaan Service Advisor</div>
-        <div class="hero-number" id="heroNumber">---</div>
-        <div id="heroTypeBadge" style="margin-bottom:8px;"></div>
-        <div class="hero-counter" id="heroCounter">Menunggu Panggilan Berikutnya</div>
+    <!-- LEFT: MONUMENTAL CURRENT CALL + PAYMENT COUNTER CALL -->
+    <section class="hero-stage" aria-live="polite">
+      <div class="hero-top">
+        <span class="hero-eyebrow">Sedang Dipanggil &middot; Service Advisor</span>
+        <span id="heroTypeBadge"></span>
+      </div>
 
-        <div id="paymentBanner" class="payment-banner" style="display:none;">
-          <div class="payment-banner-title">Counter Call &middot; Proses Pembayaran</div>
-          <div class="payment-banner-num" id="paymentNumber">---</div>
-          <div style="font-size:15px; color:#A7F3D0; font-weight:600; margin-top:2px;" id="paymentCounter">Silakan Menuju Kasir</div>
+      <div class="hero-center">
+        <div class="hero-number" id="heroNumber">---</div>
+        <div class="destination-plinth">
+          <div class="dest-accent"></div>
+          <div class="dest-label">
+            <span>Tujuan Layanan</span>
+            <span>Silakan Menuju</span>
+          </div>
+          <div class="dest-value" id="heroCounter">MEJA -</div>
         </div>
       </div>
 
-      <div class="voice-bar">
-        <div>
-          <strong style="color:var(--tr-gold);">Panggilan Suara:</strong>
-          <span id="voiceSubtitle">Klik "Aktifkan Suara TTS" di kanan atas untuk mendengar panggilan Bahasa Indonesia.</span>
+      <div id="paymentBanner" class="payment-card" style="display:none;">
+        <div class="payment-left">
+          <span class="payment-eyebrow">Counter Call &middot; Proses Pembayaran</span>
+          <span class="payment-sub" id="paymentCounter">Silakan Menuju Kasir / Meja 2</span>
         </div>
-        <span id="voiceQueueBadge" class="badge badge-primary">Antrian Suara: 0</span>
+        <div class="payment-number" id="paymentNumber">---</div>
       </div>
     </section>
 
-    <section class="panels-col">
-      <div class="queue-panel">
-        <div class="panel-head">
-          <h2 class="panel-title-booking">Antrian Booking (Prioritas)</h2>
-          <span class="badge badge-booking" id="bookingCountBadge">0 Menunggu</span>
+    <!-- RIGHT: BOOKING VIP, NON-BOOKING, AND RECALLABLE ABSENT -->
+    <section class="boards-col">
+      <div class="board-card booking-board">
+        <div class="board-head">
+          <h2 class="board-title" style="color:var(--tv-gold);">
+            <span class="board-title-dot dot-gold"></span>
+            Antrian Booking (Prioritas)
+          </h2>
+          <span class="board-count" id="bookingCountBadge">0 Menunggu</span>
         </div>
         <div class="ticket-grid" id="bookingGrid"></div>
       </div>
 
-      <div class="queue-panel">
-        <div class="panel-head">
-          <h2 class="panel-title-nonbooking">Antrian Non-Booking</h2>
-          <span class="badge badge-nonbooking" id="nonBookingCountBadge">0 Menunggu</span>
+      <div class="board-card">
+        <div class="board-head">
+          <h2 class="board-title" style="color:#E2E8F0;">
+            <span class="board-title-dot dot-silver"></span>
+            Antrian Non-Booking
+          </h2>
+          <span class="board-count" id="nonBookingCountBadge">0 Menunggu</span>
         </div>
         <div class="ticket-grid" id="nonBookingGrid"></div>
       </div>
 
-      <div class="queue-panel" style="padding:14px 20px;">
-        <div class="panel-head" style="margin-bottom:8px;">
-          <h2 style="margin:0; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:#FCD34D;">Panggilan Terlewat (Dapat Dipanggil Ulang s/d Jam Tutup)</h2>
-          <span class="badge badge-warning" id="absentCountBadge">0</span>
+      <div class="absent-card">
+        <div class="board-title" style="color:#FCD34D; font-size:12px;">
+          <span class="board-title-dot dot-amber"></span>
+          Panggilan Terlewat (Recall s/d <span id="closingShort">17:00</span>)
         </div>
-        <div id="absentRow" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        <div class="absent-chips" id="absentRow"></div>
       </div>
     </section>
   </main>
 
-  <footer class="tv-footer">
-    <span>Privasi Terjaga: Monitor hanya menampilkan nomor antrian &amp; meja tujuan (data kendaraan &amp; pelanggan hanya di backend SA).</span>
-    <span id="closingInfo">Jam Tutup Layanan: 17:00 WIB</span>
+  <footer class="tv-bottom">
+    <div class="voice-ticker">
+      <span class="voice-tag">Suara TTS id-ID</span>
+      <span id="voiceSubtitle">Klik "Aktifkan Suara TTS" di kanan atas untuk memutar panggilan Bahasa Indonesia secara otomatis.</span>
+    </div>
+    <div class="footer-meta">
+      <span id="voiceQueueBadge" class="mono">Antrian Suara: 0</span>
+      <span>&middot;</span>
+      <span id="closingInfo">Jam Tutup 17:00 WIB</span>
+      <span>&middot;</span>
+      <span>Privasi Terjaga (Nomor Antrian Saja)</span>
+    </div>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
@@ -223,7 +635,7 @@
       const params = new URLSearchParams(window.location.search);
       const screenNo = params.get("screen") || "1";
       document.getElementById("screenLabel").textContent =
-        screenNo === "2" ? "Monitor TV #2 - Ruang Tunggu Customer" : "Monitor TV #1 - Depan Meja Service Advisor";
+        screenNo === "2" ? "Monitor #2 \u00B7 Ruang Tunggu Customer" : "Monitor #1 \u00B7 Depan Meja Service Advisor";
 
       let audioEnabled = false;
       let isSpeaking = false;
@@ -234,12 +646,13 @@
       const spokenIds = new Set();
 
       const audioBtn = document.getElementById("audioToggleBtn");
+      const audioBtnText = document.getElementById("audioBtnText");
       audioBtn.addEventListener("click", () => {
         audioEnabled = !audioEnabled;
-        audioBtn.className = audioEnabled ? "btn btn-success btn-sm" : "btn btn-gold btn-sm";
-        audioBtn.textContent = audioEnabled ? "Suara TTS Aktif" : "Aktifkan Suara TTS (id-ID)";
+        audioBtn.classList.toggle("active", audioEnabled);
+        audioBtnText.textContent = audioEnabled ? "Suara TTS Aktif" : "Aktifkan Suara TTS";
         if (audioEnabled) {
-          document.getElementById("voiceSubtitle").textContent = "Audio TTS Bahasa Indonesia aktif - siap memutar panggilan secara berurutan.";
+          document.getElementById("voiceSubtitle").textContent = "Audio TTS Bahasa Indonesia aktif, siap memutar panggilan secara berurutan.";
           processSpeechQueue();
         } else if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
@@ -291,23 +704,27 @@
 
       function renderState(state) {
         document.getElementById("branchTitle").textContent = state.branchName || "Tunas Ridean Service Bengkel";
-        document.getElementById("closingInfo").textContent = `Jam Tutup Layanan: ${state.closingTime || "17:00"} WIB`;
+        const closing = state.closingTime || "17:00";
+        document.getElementById("closingInfo").textContent = `Jam Tutup ${closing} WIB`;
+        document.getElementById("closingShort").textContent = closing;
         voiceConfig = { lang: state.voiceLanguage || "id-ID", rate: state.voiceRate || 0.95, pitch: state.voicePitch || 1.0 };
 
         if (state.currentCalling) {
           document.getElementById("heroNumber").textContent = state.currentCalling.queueNumber;
-          document.getElementById("heroTypeBadge").innerHTML =
-            `<span class="badge ${state.currentCalling.queueType === "Booking" ? "badge-booking" : "badge-nonbooking"}" style="font-size:13px; padding:5px 14px;">${E(state.currentCalling.queueType.toUpperCase())}</span>`;
-          document.getElementById("heroCounter").textContent = `Silakan Menuju Meja ${state.currentCalling.counterNumber || "-"}`;
+          const isBooking = state.currentCalling.queueType === "Booking";
+          document.getElementById("heroTypeBadge").innerHTML = isBooking
+            ? `<span class="badge badge-booking" style="background:rgba(212,176,106,0.16); color:#F7E5BE; border-color:rgba(212,176,106,0.55); font-size:12px; padding:5px 14px;">BOOKING PRIORITAS</span>`
+            : `<span class="badge badge-nonbooking" style="background:rgba(255,255,255,0.08); color:#E2E8F0; border-color:rgba(255,255,255,0.2); font-size:12px; padding:5px 14px;">NON-BOOKING</span>`;
+          document.getElementById("heroCounter").textContent = `MEJA ${state.currentCalling.counterNumber || "-"}`;
         } else {
           document.getElementById("heroNumber").textContent = "---";
           document.getElementById("heroTypeBadge").innerHTML = "";
-          document.getElementById("heroCounter").textContent = "Menunggu Panggilan Berikutnya";
+          document.getElementById("heroCounter").textContent = "MENUNGGU";
         }
 
         const payBanner = document.getElementById("paymentBanner");
         if (state.currentPaymentCall) {
-          payBanner.style.display = "block";
+          payBanner.style.display = "flex";
           document.getElementById("paymentNumber").textContent = state.currentPaymentCall.queueNumber;
           document.getElementById("paymentCounter").textContent = `Silakan Menuju Kasir / Meja ${state.currentPaymentCall.counterNumber || "-"}`;
         } else {
@@ -317,20 +734,27 @@
         const bList = state.waitingBooking || [];
         document.getElementById("bookingCountBadge").textContent = `${bList.length} Menunggu`;
         document.getElementById("bookingGrid").innerHTML = bList.length === 0
-          ? `<div style="color:#64748B; font-size:14px;">Belum ada antrian Booking menunggu</div>`
-          : bList.map(q => `<div class="tv-ticket booking">${E(q.queueNumber)}<div class="tv-ticket-sub">Menunggu</div></div>`).join("");
+          ? `<div class="empty-board">Belum ada antrian Booking menunggu</div>`
+          : bList.slice(0, 6).map((q, idx) => `
+              <div class="tv-tile booking ${idx === 0 ? "next-up" : ""}">
+                <div class="tv-tile-num">${E(q.queueNumber)}</div>
+                <div class="tv-tile-tag">${idx === 0 ? "Berikutnya" : "Menunggu"}</div>
+              </div>`).join("");
 
         const nList = state.waitingNonBooking || [];
         document.getElementById("nonBookingCountBadge").textContent = `${nList.length} Menunggu`;
         document.getElementById("nonBookingGrid").innerHTML = nList.length === 0
-          ? `<div style="color:#64748B; font-size:14px;">Belum ada antrian Non-Booking menunggu</div>`
-          : nList.map(q => `<div class="tv-ticket">${E(q.queueNumber)}<div class="tv-ticket-sub">Menunggu</div></div>`).join("");
+          ? `<div class="empty-board">Belum ada antrian Non-Booking menunggu</div>`
+          : nList.slice(0, 6).map((q, idx) => `
+              <div class="tv-tile ${idx === 0 ? "next-up" : ""}">
+                <div class="tv-tile-num">${E(q.queueNumber)}</div>
+                <div class="tv-tile-tag">${idx === 0 ? "Berikutnya" : "Menunggu"}</div>
+              </div>`).join("");
 
         const aList = state.absentRecallable || [];
-        document.getElementById("absentCountBadge").textContent = String(aList.length);
         document.getElementById("absentRow").innerHTML = aList.length === 0
-          ? `<span style="color:#64748B; font-size:13px;">Tidak ada panggilan terlewat.</span>`
-          : aList.map(q => `<span class="badge badge-warning mono" style="font-size:14px; padding:5px 12px;">${E(q.queueNumber)}</span>`).join("");
+          ? `<span style="color:#64748B; font-size:13px;">Tidak ada panggilan terlewat</span>`
+          : aList.map(q => `<span class="absent-pill">${E(q.queueNumber)}</span>`).join("");
 
         const anns = state.recentAnnouncements || [];
         if (!initializedSeq) {
@@ -358,16 +782,23 @@
         }
       }
 
-      setInterval(() => {
-        document.getElementById("tvClock").textContent =
-          new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + " WIB";
-      }, 1000);
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("tvDate").textContent = now.toLocaleDateString("id-ID", {
+          weekday: "long", day: "2-digit", month: "short", year: "numeric"
+        });
+        document.getElementById("tvClock").textContent = now.toLocaleTimeString("id-ID", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        }) + " WIB";
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
 
       async function connectSignalR() {
-        const badge = document.getElementById("connBadge");
+        const dot = document.getElementById("connDot");
+        const txt = document.getElementById("connText");
         if (typeof signalR === "undefined") {
-          badge.className = "badge badge-warning";
-          badge.textContent = "Polling (3 dtk)";
+          txt.textContent = "Polling (3 dtk)";
           return;
         }
         try {
@@ -378,15 +809,15 @@
 
           connection.on("QueueBoardUpdated", () => refreshBoard());
           connection.on("VoiceAnnouncementEnqueued", (ann) => { enqueueAnnouncement(ann); refreshBoard(); });
-          connection.onreconnecting(() => { badge.className = "badge badge-warning"; badge.textContent = "Reconnecting..."; });
-          connection.onreconnected(() => { badge.className = "badge badge-success"; badge.textContent = "Live SignalR"; refreshBoard(); });
+          connection.onreconnecting(() => { dot.classList.remove("live"); txt.textContent = "Reconnecting..."; });
+          connection.onreconnected(() => { dot.classList.add("live"); txt.textContent = "Live SignalR"; refreshBoard(); });
 
           await connection.start();
-          badge.className = "badge badge-success";
-          badge.textContent = "Live SignalR";
+          dot.classList.add("live");
+          txt.textContent = "Live SignalR";
         } catch (err) {
-          badge.className = "badge badge-warning";
-          badge.textContent = "Polling (3 dtk)";
+          dot.classList.remove("live");
+          txt.textContent = "Polling (3 dtk)";
         }
       }
 
