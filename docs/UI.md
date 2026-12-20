@@ -1,4 +1,4 @@
-# UI Specification — Tunas Ridean Workshop Service Queue
+# UI Specification - Tunas Ridean Workshop Service Queue
 
 Evaluasi visual dan temuan task-based berada pada companion artifact: [UI_REVIEW_SCORECARD.md](../planning/architect-docs-engine/UI_REVIEW_SCORECARD.md).
 
@@ -48,12 +48,12 @@ Evaluasi visual dan temuan task-based berada pada companion artifact: [UI_REVIEW
 
 ## Visual review checklist
 
-- Kontras teks >= 4.5:1 pada semua kontrol & kartu Monitor TV — **Not checked** (akan dicek setelah render).
-- Keterbacaan Monitor TV pada 1280x720 & 1920x1080 tanpa scroll — **Not checked**.
-- Operasional Mobile Security satu tangan pada 375x812 — **Not checked**.
-- Isolasi privasi (nol PII IDMS di DOM `tv-monitor.html`) — **Not checked**.
+- Kontras teks >= 4.5:1 pada semua kontrol & kartu Monitor TV - **Not checked** (akan dicek setelah render).
+- Keterbacaan Monitor TV pada 1280x720 & 1920x1080 tanpa scroll - **Not checked**.
+- Operasional Mobile Security satu tangan pada 375x812 - **Not checked**.
+- Isolasi privasi (nol PII IDMS di DOM `tv-monitor.html`) - **Not checked**.
 
 ## Not applicable or unresolved
 
-- **Not applicable:** Animasi dekoratif berat atau tema kustom per customer — layar bengkel mengutamakan keterbacaan instan dan dukungan `prefers-reduced-motion`.
-- **Unresolved:** Logo resmi vector SVG Tunas Ridean berlisensi — menggunakan wordmark tipografis teks resmi *"TUNAS RIDEAN — Workshop Service Queue"* agar bebas masalah hak cipta aset.
+- **Not applicable:** Animasi dekoratif berat atau tema kustom per customer - layar bengkel mengutamakan keterbacaan instan dan dukungan `prefers-reduced-motion`.
+- **Unresolved:** Logo resmi vector SVG Tunas Ridean berlisensi - menggunakan wordmark tipografis teks resmi *"TUNAS RIDEAN - Workshop Service Queue"* agar bebas masalah hak cipta aset.

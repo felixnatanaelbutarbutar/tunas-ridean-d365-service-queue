@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Security Gate — Check-In &amp; Gate Out | Tunas Ridean</title>
+  <title>Security Gate - Check-In &amp; Gate Out | Tunas Ridean</title>
   <link rel="stylesheet" href="css/tr_theme.css" />
   <style>
     /* Full spacious executive 2-column layout on desktop/tablet, sleek single-column on mobile phones */
@@ -76,7 +76,7 @@
     <div class="topbar-brand">
       <div class="topbar-emblem">TR</div>
       <div>
-        <h1>Pos Security &mdash; Check-In &amp; Gate Out</h1>
+        <h1>Pos Security - Check-In &amp; Gate Out</h1>
         <div class="topbar-sub">Responsif Penuh di Desktop, Tablet, &amp; Mobile HP</div>
       </div>
     </div>
@@ -158,7 +158,7 @@
           <div id="gateOutAlert" role="alert" aria-live="assertive" style="display:none;"></div>
 
           <div style="padding-bottom:18px; margin-bottom:18px; border-bottom:1px solid var(--tr-border);">
-            <div class="section-label">1. Customer Retail &mdash; Scan QR Gate Pass (Wajib Lunas)</div>
+            <div class="section-label">1. Customer Retail - Scan QR Gate Pass (Wajib Lunas)</div>
             <div id="scannerBox" class="scanner-box">
               <video id="qrVideo" playsinline muted></video>
             </div>
@@ -177,7 +177,7 @@
           </div>
 
           <div>
-            <div class="section-label">2. Customer Fleet &mdash; Verifikasi Nomor Polisi (Cek PKB IDMS)</div>
+            <div class="section-label">2. Customer Fleet - Verifikasi Nomor Polisi (Cek PKB IDMS)</div>
             <p class="muted" style="margin:0 0 10px;">Kendaraan <strong>Fleet</strong> diizinkan keluar tanpa pelunasan; kendaraan <strong>Retail</strong> belum lunas akan ditolak otomatis.</p>
             <form id="fleetGateOutForm">
               <div class="field">
@@ -196,7 +196,7 @@
           <span>Daftar Check-In Hari Ini (<span id="todayCount">0</span>)</span>
           <button id="refreshTodayBtn" type="button" class="btn btn-outline btn-sm">Muat Ulang</button>
         </div>
-        <p class="muted" style="margin-top:-6px; margin-bottom:14px;">Salah ketik nomor polisi dapat dikoreksi <strong>sebelum antrian dipanggil SA</strong> — otomatis tercatat pada Audit Log (E4).</p>
+        <p class="muted" style="margin-top:-6px; margin-bottom:14px;">Salah ketik nomor polisi dapat dikoreksi <strong>sebelum antrian dipanggil SA</strong> - otomatis tercatat pada Audit Log (E4).</p>
         <div id="todayAlert" role="alert" style="display:none;"></div>
         <div id="todayList"></div>
       </section>
@@ -292,7 +292,7 @@
           };
           loadTodayList();
         } catch (err) {
-          const extra = err.existingQueueNumber ? ` &mdash; Nomor eksisting: <strong class="mono">${E(err.existingQueueNumber)}</strong>` : "";
+          const extra = err.existingQueueNumber ? ` - Nomor eksisting: <strong class="mono">${E(err.existingQueueNumber)}</strong>` : "";
           showAlert("checkInAlert", "danger", `<strong>Check-In Ditolak:</strong> ${E(err.message)}${extra}`);
         } finally {
           btn.disabled = false;
@@ -399,7 +399,7 @@
         const actor = document.getElementById("actorName").value.trim() || "Security Gate Out";
         try {
           const res = await TrQueueClient.gateOutVehicle(null, plate, actor);
-          showAlert("gateOutAlert", "success", `<strong>GATE OUT DIIZINKAN (${E(res.queueNumber)} &mdash; ${E(res.customerType)}):</strong> ${E(res.message)}`);
+          showAlert("gateOutAlert", "success", `<strong>GATE OUT DIIZINKAN (${E(res.queueNumber)} - ${E(res.customerType)}):</strong> ${E(res.message)}`);
           document.getElementById("gatePlateInput").value = "";
           loadTodayList();
         } catch (err) {

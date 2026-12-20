@@ -1,4 +1,4 @@
-# Security Architecture & Threat Model — Tunas Ridean Workshop Service Queue
+# Security Architecture & Threat Model - Tunas Ridean Workshop Service Queue
 
 Rincian verifikasi keamanan, skenario uji negatif, dan residual risk dikelola pada companion artifact: [SECURITY_VERIFICATION_MATRIX.md](../planning/architect-docs-engine/SECURITY_VERIFICATION_MATRIX.md).
 
@@ -38,7 +38,7 @@ Rincian verifikasi keamanan, skenario uji negatif, dan residual risk dikelola pa
 
 ## Bots, abuse and resource limits
 
-- **Proposed:** Validasi panjang maksimum string pada semua DTO, pembatasan timeout HTTP client IDMS (8 detik di `DataverseIdmsClient.cs` — Observed) agar IDMS yang lambat tidak menahan thread Dataverse Sandbox (> 2 menit limit), serta pembatasan jumlah record yang dikembalikan `GET /api/tv/state` hanya untuk hari berjalan.
+- **Proposed:** Validasi panjang maksimum string pada semua DTO, pembatasan timeout HTTP client IDMS (8 detik di `DataverseIdmsClient.cs` - Observed) agar IDMS yang lambat tidak menahan thread Dataverse Sandbox (> 2 menit limit), serta pembatasan jumlah record yang dikembalikan `GET /api/tv/state` hanya untuk hari berjalan.
 
 ## Agentic AI and tool safeguards
 

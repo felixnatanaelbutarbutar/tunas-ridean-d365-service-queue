@@ -1,8 +1,8 @@
-# Tunas Ridean — Sistem Antrian Service Bengkel (Microsoft Dynamics 365 & .NET)
+# Tunas Ridean - Sistem Antrian Service Bengkel (Microsoft Dynamics 365 & .NET)
 
 Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi posisi **System Engineer .NET 365** via **PT MSBU Konsultan Indonesia**) yang dibangun native di atas **Microsoft Dynamics 365 (Dataverse, C# .NET Plugins & Custom APIs, Dual-Mode Web Resources, Solution Package)** dan **.NET 8**.
 
-> **Dokumen Lengkap Development & Panduan Pengguna (PDF — Format LaTeX Hitam-Putih dengan Daftar Isi & 16 Tangkapan Layar Lengkap):**  
+> **Dokumen Lengkap Development & Panduan Pengguna (PDF - Format LaTeX Hitam-Putih dengan Daftar Isi & 16 Tangkapan Layar Lengkap):**  
 > **[Unduh / Baca `TunasRidean_D365_ServiceQueue_Guide.pdf`](documentation/TunasRidean_D365_ServiceQueue_Guide.pdf)** (Source LaTeX: [`TunasRidean_D365_ServiceQueue_Guide.tex`](documentation/TunasRidean_D365_ServiceQueue_Guide.tex))
 
 ---
@@ -12,7 +12,7 @@ Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi
 | Item | Status & Bukti | Lokasi |
 | --- | --- | --- |
 | **Platform** | Microsoft Dynamics 365 (Dataverse) + C# `.NET Framework 4.6.2` Plugins + `.NET 8 LTS` | [`TunasRidean.ServiceQueue.sln`](TunasRidean.ServiceQueue.sln) |
-| **Paket Solusi D365** | `pac solution pack` (0 warning/error) — Unmanaged & Managed `.zip` | [`d365-solution/dist/`](d365-solution/dist/) |
+| **Paket Solusi D365** | `pac solution pack` (0 warning/error) - Unmanaged & Managed `.zip` | [`d365-solution/dist/`](d365-solution/dist/) |
 | **C# Dataverse Plugins** | Strong-name signed (`.snk`), `net462` (`Microsoft.Xrm.Sdk`), 3 Custom APIs + PreUpdate | [`src/TunasRidean.ServiceQueue.Plugins/`](src/TunasRidean.ServiceQueue.Plugins/) |
 | **Automated Tests** | **12/12 Passed** (`xUnit`: E1–E11, Concurrency Lock 10 SA E6, Privasi TV, Gate Out) | [`tests/TunasRidean.ServiceQueue.Tests/`](tests/TunasRidean.ServiceQueue.Tests/) |
 | **Frontend Dual-Mode** | 5 layar (Portal, Security Desktop & HP, SA Console, Monitor TV x2 + TTS ID, Admin KPI) | [`src/TunasRidean.ServiceQueue.WebResources/`](src/TunasRidean.ServiceQueue.WebResources/) |
@@ -27,12 +27,12 @@ Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi
 | :---: | :---: |
 | ![Portal Launcher](assets/screenshots/01_portal_launcher.png) | ![Security Check-In Desktop](assets/screenshots/02_security_checkin_desktop.png) |
 
-| Pos Security — Mode Layar HP | Pos Security — Gate Out (QR Retail & Fleet PKB) |
+| Pos Security - Mode Layar HP | Pos Security - Gate Out (QR Retail & Fleet PKB) |
 | :---: | :---: |
 | <img src="assets/screenshots/03_security_mobile_phone.png" width="260" alt="Security Mobile Phone View" /> | ![Security Gate Out](assets/screenshots/04_security_gateout_qr_fleet.png) |
 
 ### 2. Backend Service Advisor (Prioritas Booking, QR Gate Pass & Customer Baru E1)
-| SA Console — Panggil Berikutnya & Detail IDMS | SA Console — Finish, Counter Call & QR Gate Pass |
+| SA Console - Panggil Berikutnya & Detail IDMS | SA Console - Finish, Counter Call & QR Gate Pass |
 | :---: | :---: |
 | ![SA Console Active Call](assets/screenshots/05_sa_console_active_call.png) | ![SA Console QR Gate Pass](assets/screenshots/06_sa_console_qr_gatepass.png) |
 
@@ -52,7 +52,7 @@ Solusi **Sistem Antrian Service Bengkel** untuk **PT Tunas Ridean Tbk** (seleksi
 
 ---
 
-## Cara Menjalankan Lokal (1 Perintah — Zero Setup)
+## Cara Menjalankan Lokal (1 Perintah - Zero Setup)
 
 Prasyarat: **.NET 8 SDK**
 

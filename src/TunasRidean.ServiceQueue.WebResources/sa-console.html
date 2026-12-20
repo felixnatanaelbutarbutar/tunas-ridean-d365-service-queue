@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Service Advisor Console — Tunas Ridean Dynamics 365</title>
+  <title>Service Advisor Console - Tunas Ridean Dynamics 365</title>
   <link rel="stylesheet" href="css/tr_theme.css" />
   <style>
     .sa-command-bar {
@@ -164,7 +164,7 @@
 
         const sel = document.getElementById("saSelector");
         sel.innerHTML = advisors.map(a =>
-          `<option value="${a.id}">Meja ${a.counterNumber} &mdash; ${E(a.name)} (${E(a.saCode)})${a.isBookingOnly ? " [Khusus Booking]" : ""}</option>`
+          `<option value="${a.id}">Meja ${a.counterNumber} - ${E(a.name)} (${E(a.saCode)})${a.isBookingOnly ? " [Khusus Booking]" : ""}</option>`
         ).join("");
         if (prevSaId && advisors.some(a => a.id === prevSaId)) sel.value = prevSaId;
         updateSaBadge();
@@ -358,7 +358,7 @@
               <div class="section-label">Transfer ke Service Advisor Lain (E8)</div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <select id="transferSaSelect" class="select" style="flex:1; min-width:200px;">
-                  ${otherAdvisors.map(a => `<option value="${a.id}">Meja ${a.counterNumber} &mdash; ${E(a.name)}${a.isBookingOnly ? " [Khusus Booking]" : ""}</option>`).join("")}
+                  ${otherAdvisors.map(a => `<option value="${a.id}">Meja ${a.counterNumber} - ${E(a.name)}${a.isBookingOnly ? " [Khusus Booking]" : ""}</option>`).join("")}
                 </select>
                 <button type="button" class="btn btn-outline" onclick="window.__transferSa('${q.id}')">Transfer SA</button>
               </div>
@@ -402,7 +402,7 @@
         const sa = getSelectedSa();
         try {
           const q = await TrQueueClient.markAbsent(id, sa?.name || "SA");
-          showAlert("warning", `Antrian <strong>${E(q.queueNumber)}</strong> ditandai Tidak Hadir (E5) &mdash; tetap bisa dipanggil ulang s/d jam tutup.`);
+          showAlert("warning", `Antrian <strong>${E(q.queueNumber)}</strong> ditandai Tidak Hadir (E5) - tetap bisa dipanggil ulang s/d jam tutup.`);
           await loadData();
         } catch (err) { showAlert("danger", E(err.message)); }
       };

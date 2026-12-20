@@ -1,4 +1,4 @@
-# Runtime AI & Prompts — Tunas Ridean Workshop Service Queue
+# Runtime AI & Prompts - Tunas Ridean Workshop Service Queue
 
 ## Runtime AI inventory
 

@@ -1,17 +1,17 @@
-# Agent & Engineering Working Guide — Tunas Ridean Workshop Service Queue
+# Agent & Engineering Working Guide - Tunas Ridean Workshop Service Queue
 
 ## Repository map
 
-- `TunasRidean.ServiceQueue.sln` — Root .NET Solution.
-- `src/TunasRidean.ServiceQueue.Domain/` — Shared multi-target (`net8.0;net462`) Entities, Enums, IDMS Contracts, dan `QueueBusinessRules` (E1–E11, TTS, KPI).
-- `src/TunasRidean.ServiceQueue.Plugins/` — Strong-name signed (`net462`) Microsoft Dynamics 365 Dataverse Plugins & Custom APIs (`Microsoft.Xrm.Sdk`).
-- `src/TunasRidean.ServiceQueue.MockIdmsApi/` — ASP.NET Core `.NET 8` Mock IDMS Server (`Reservation`, `Vehicle/WO`, `Gate Status`, `Service Queue`, Outage Simulator E7).
-- `src/TunasRidean.ServiceQueue.Host/` — ASP.NET Core `.NET 8` Local Dynamics 365 Runtime Host (EF Core SQLite, SignalR Hub, Scheduled Background Jobs E5/E7/E9, REST & Swagger).
-- `src/TunasRidean.ServiceQueue.WebResources/` — Dual-mode HTML/CSS/JS Dynamics 365 Web Resources (`tr_dataverse_client.js`, `tr_servicequeue_form.js`, `index.html`, `security-mobile.html`, `sa-console.html`, `tv-monitor.html`, `admin-dashboard.html`).
-- `d365-solution/` — Unpacked Dataverse Solution XML (`src/`) dan hasil build paket `pac solution pack` (`dist/`).
-- `tests/TunasRidean.ServiceQueue.Tests/` — xUnit test suite covering domain rules, concurrency locking (E6), dan seluruh edge cases E1–E11.
-- `docs/` — 21 dokumen arsitektur kanonis (`architect-docs-engine-premium`).
-- `planning/architect-docs-engine/` — 4 companion handoff artifacts (`DECISION_REGISTER.md`, `IMPLEMENTATION_BACKLOG.md`, `SECURITY_VERIFICATION_MATRIX.md`, `UI_REVIEW_SCORECARD.md`).
+- `TunasRidean.ServiceQueue.sln` - Root .NET Solution.
+- `src/TunasRidean.ServiceQueue.Domain/` - Shared multi-target (`net8.0;net462`) Entities, Enums, IDMS Contracts, dan `QueueBusinessRules` (E1–E11, TTS, KPI).
+- `src/TunasRidean.ServiceQueue.Plugins/` - Strong-name signed (`net462`) Microsoft Dynamics 365 Dataverse Plugins & Custom APIs (`Microsoft.Xrm.Sdk`).
+- `src/TunasRidean.ServiceQueue.MockIdmsApi/` - ASP.NET Core `.NET 8` Mock IDMS Server (`Reservation`, `Vehicle/WO`, `Gate Status`, `Service Queue`, Outage Simulator E7).
+- `src/TunasRidean.ServiceQueue.Host/` - ASP.NET Core `.NET 8` Local Dynamics 365 Runtime Host (EF Core SQLite, SignalR Hub, Scheduled Background Jobs E5/E7/E9, REST & Swagger).
+- `src/TunasRidean.ServiceQueue.WebResources/` - Dual-mode HTML/CSS/JS Dynamics 365 Web Resources (`tr_dataverse_client.js`, `tr_servicequeue_form.js`, `index.html`, `security-mobile.html`, `sa-console.html`, `tv-monitor.html`, `admin-dashboard.html`).
+- `d365-solution/` - Unpacked Dataverse Solution XML (`src/`) dan hasil build paket `pac solution pack` (`dist/`).
+- `tests/TunasRidean.ServiceQueue.Tests/` - xUnit test suite covering domain rules, concurrency locking (E6), dan seluruh edge cases E1–E11.
+- `docs/` - 21 dokumen arsitektur kanonis (`architect-docs-engine-premium`).
+- `planning/architect-docs-engine/` - 4 companion handoff artifacts (`DECISION_REGISTER.md`, `IMPLEMENTATION_BACKLOG.md`, `SECURITY_VERIFICATION_MATRIX.md`, `UI_REVIEW_SCORECARD.md`).
 
 ## Working rules
 

@@ -1,4 +1,4 @@
-# Traceability Matrix — Tunas Ridean Workshop Service Queue
+# Traceability Matrix - Tunas Ridean Workshop Service Queue
 
 ## Coverage graph
 
@@ -14,12 +14,12 @@
 | **REQ-008** | `ADR-002`, `ADR-005`, `ADR-006` | `MODEL-004`, `MODEL-005`, `MODEL-006` | `EP-003`, `EP-005`, `EP-011` | `UI-002`, `UI-003`, `UI-004`, `FLOW-005`, `FLOW-006` | `THREAT-003` | `US-006` | `TC-009` | `TASK-002`, `TASK-004`, `TASK-005`, `TASK-006` |
 | **REQ-009** | `ADR-005` | `MODEL-004`, `MODEL-005` | `EP-001`, `EP-002`, `EP-008`, `EP-012` | `UI-005`, `FLOW-001` | `THREAT-006` | `US-007` | `TC-010` | `TASK-003`, `TASK-004`, `TASK-006` |
 | **REQ-010** | `ADR-003` | `MODEL-001`, `MODEL-002`, `MODEL-004`, `MODEL-005` | `EP-007`, `EP-008` | `UI-005` | `THREAT-001`, `THREAT-004` | `US-007` | `TC-011` | `TASK-004`, `TASK-006`, `TASK-008` |
-| **NFR-001** | `ADR-001`, `ADR-002`, `ADR-003` | `MODEL-001`..`MODEL-006` | `EP-001`..`EP-003` | `UI-001`..`UI-005` | — | `US-007` | `TC-001`..`TC-012` | `TASK-001`, `TASK-002`, `TASK-007` |
+| **NFR-001** | `ADR-001`, `ADR-002`, `ADR-003` | `MODEL-001`..`MODEL-006` | `EP-001`..`EP-003` | `UI-001`..`UI-005` | - | `US-007` | `TC-001`..`TC-012` | `TASK-001`, `TASK-002`, `TASK-007` |
 | **NFR-002** | `ADR-004` | `MODEL-003`, `MODEL-004` | `EP-001`, `EP-002` | `FLOW-001`, `FLOW-003` | `THREAT-005` | `US-003` | `TC-007` | `TASK-002`, `TASK-004`, `TASK-008` |
-| **NFR-003** | `ADR-005` | `MODEL-004` | `EP-001`, `EP-008`, `EP-012` | `FLOW-001`, `UI-005` | — | `US-007` | `TC-010` | `TASK-003`, `TASK-004`, `TASK-008` |
+| **NFR-003** | `ADR-005` | `MODEL-004` | `EP-001`, `EP-008`, `EP-012` | `FLOW-001`, `UI-005` | - | `US-007` | `TC-010` | `TASK-003`, `TASK-004`, `TASK-008` |
 | **NFR-004** | `ADR-006` | `MODEL-004`, `MODEL-006` | `EP-006` | `UI-004` | `THREAT-002` | `US-005` | `TC-012` | `TASK-004`, `TASK-005`, `TASK-008` |
 | **NFR-005** | `ADR-002` | `MODEL-005` | `EP-004`, `EP-005`, `EP-007` | `FLOW-002`, `FLOW-004`, `UI-005` | `THREAT-004` | `US-002`, `US-004` | `TC-005`, `TC-008` | `TASK-002`, `TASK-004`, `TASK-008` |
-| **NFR-006** | `ADR-003` | — | — | `UI-001`..`UI-005` | `THREAT-006` | `US-005`, `US-006` | `TC-012` | `TASK-005`, `TASK-006`, `TASK-009` |
+| **NFR-006** | `ADR-003` | - | - | `UI-001`..`UI-005` | `THREAT-006` | `US-005`, `US-006` | `TC-012` | `TASK-005`, `TASK-006`, `TASK-009` |
 
 ## Non-applicable mappings
 

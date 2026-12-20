@@ -1,8 +1,8 @@
-# Data Model — Tunas Ridean Workshop Service Queue (Dataverse Prefix: `tr_`)
+# Data Model - Tunas Ridean Workshop Service Queue (Dataverse Prefix: `tr_`)
 
 ## Data inventory
 
-Semua entitas dimodelkan untuk Microsoft Dataverse (prefix publisher `tr_`) dan direplikasi identik pada SQLite Local Host (`ServiceQueueDbContext` — **Observed** di `src/TunasRidean.ServiceQueue.Domain/Entities/QueueEntities.cs` dan `src/TunasRidean.ServiceQueue.Host/Data/ServiceQueueDbContext.cs`).
+Semua entitas dimodelkan untuk Microsoft Dataverse (prefix publisher `tr_`) dan direplikasi identik pada SQLite Local Host (`ServiceQueueDbContext` - **Observed** di `src/TunasRidean.ServiceQueue.Domain/Entities/QueueEntities.cs` dan `src/TunasRidean.ServiceQueue.Host/Data/ServiceQueueDbContext.cs`).
 
 | Model ID | Dataverse Logical Name | .NET Entity Class | Peran Bisnis | Sensitivitas Data |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ erDiagram
 - **`MODEL-004` (`tr_servicequeue`)**:
   - Identitas & Status: `tr_servicequeueid` (PK), `tr_branchid` (FK), `tr_serviceadvisorid` (FK nullable), `tr_queuedate`, `tr_sequencenumber`, `tr_queuenumber` (`B-001`/`N-001`, Unique per branch & date), `tr_queuetype` (`Booking`/`NonBooking`), `tr_queuestatus` (`CheckIn`/`OnProgress`/`Finish`/`GateOut`/`NoShow`/`Cancelled`), `tr_callstatus` (`Waiting`/`Calling`/`Absent`/`Serving`/`PaymentCall`/`ReadyForGateOut`/`Completed`).
   - Kendaraan & Edge Cases: `tr_platenumber`, `tr_normalizedplate`, `tr_isnewcustomer` (E1), `tr_isunverified` (E7).
-  - Backend-Only IDMS Data (tidak pernah dikirim ke Monitor TV — `NFR-004`): `tr_customertype` (`Retail`/`Fleet`), `tr_customername`, `tr_customerphone`, `tr_vehiclemodel`, `tr_vehiclecolor`, `tr_vin`, `tr_idmsreservationno`, `tr_scheduledarrival`, `tr_idmsworkorderno`, `tr_lastpkbdate`.
+  - Backend-Only IDMS Data (tidak pernah dikirim ke Monitor TV - `NFR-004`): `tr_customertype` (`Retail`/`Fleet`), `tr_customername`, `tr_customerphone`, `tr_vehiclemodel`, `tr_vehiclecolor`, `tr_vin`, `tr_idmsreservationno`, `tr_scheduledarrival`, `tr_idmsworkorderno`, `tr_lastpkbdate`.
   - Sync & Gate Out: `tr_idmsservicequeueid`, `tr_idmssyncstatus` (`Synced`/`PendingSync`/`Failed`), `tr_idmssyncerror`, `tr_ispaid`, `tr_gatepassqrcode`.
   - KPI & Concurrency: `tr_checkintime`, `tr_calledtime`, `tr_servicestarttime`, `tr_serviceendtime`, `tr_paymentcalltime`, `tr_gateouttime`, `tr_recallcount`, `tr_waittimeminutes`, `tr_servicedurationminutes`, `RowVersion` (E6).
 - **`MODEL-005` (`tr_queueauditlog`)**: `tr_queueauditlogid` (PK), `tr_servicequeueid` (FK), `tr_queuenumber`, `tr_action`, `tr_oldvalue`, `tr_newvalue`, `tr_actorname`, `tr_notes`, `tr_timestamp`.
@@ -40,11 +40,11 @@ erDiagram
 
 ## Lifecycle and retention
 
-- **Siklus Antrian (`MODEL-004`):** `CheckIn` -> `OnProgress` -> `Finish` -> `GateOut`. Cabang transisi: `CheckIn (Absent)` -> `NoShow` otomatis pada `tr_closingtime` (`17:00` WIB — E5); `CheckIn (Waiting)` -> `Cancelled` manual atau otomatis saat reset `00:00` WIB (E9).
+- **Siklus Antrian (`MODEL-004`):** `CheckIn` -> `OnProgress` -> `Finish` -> `GateOut`. Cabang transisi: `CheckIn (Absent)` -> `NoShow` otomatis pada `tr_closingtime` (`17:00` WIB - E5); `CheckIn (Waiting)` -> `Cancelled` manual atau otomatis saat reset `00:00` WIB (E9).
 - **Reset Harian (`MODEL-003`):** Baris counter dibuat per `(BranchId, QueueDate, QueueType)`, sehingga otomatis mulai dari `1` (`B-001`, `N-001`) setiap pergantian hari 00:00 WIB tanpa menghapus riwayat tanggal sebelumnya.
 - **Retensi Data (Proposed):** Transaksi `tr_servicequeue` & `tr_queueauditlog` disimpan untuk kebutuhan laporan KPI & audit bengkel; `tr_voiceannouncement` dapat dibersihkan periodik (> 7 hari). Kebijakan retensi hukum/korporat final berstatus **Unresolved** (menunggu kebijakan compliance Tunas Ridean).
 
 ## Not applicable or unresolved
 
-- **Not applicable:** Penyimpanan data kartu kredit/pembayaran mentah — sistem hanya menyimpan flag `tr_ispaid` dan token `tr_gatepassqrcode`, karena settlement keuangan dilakukan di kasir/IDMS.
+- **Not applicable:** Penyimpanan data kartu kredit/pembayaran mentah - sistem hanya menyimpan flag `tr_ispaid` dan token `tr_gatepassqrcode`, karena settlement keuangan dilakukan di kasir/IDMS.
 - **Unresolved:** Pemetaan lookup langsung ke tabel asli Technosoft DMS (`xts_reservationtransaction`, `xts_vehicleinformation`, `xts_workorder`) jika solusi di-deploy di environment Dataverse yang sama dengan IDMS produksi.

@@ -1,8 +1,8 @@
-# Product Requirements Document — Tunas Ridean Workshop Service Queue (Microsoft Dynamics 365 & .NET)
+# Product Requirements Document - Tunas Ridean Workshop Service Queue (Microsoft Dynamics 365 & .NET)
 
 ## Problem and evidence
 
-- **User-specified:** Berdasarkan dokumen [Proses Bisnis Sistem Antrian Service Bengkel.txt](../Proses%20Bisnis%20Sistem%20Antrian%20Service%20Bengkel.txt), bengkel Tunas Ridean membutuhkan sistem antrian berbasis web (Monitor TV + Backend SA & Admin) dan mobile responsif (Check-In & Gate Out Security) yang membedakan antrian **Booking** dan **Non-Booking**, memanggil pelanggan dengan suara Bahasa Indonesia ter-generate otomatis, menetapkan antrian ke Service Advisor (SA) yang login, serta terintegrasi ke IDMS (`Reservation`, `Vehicle Information / Work Order`, dan `Service Queue`).
+- **User-specified:** Berdasarkan dokumen *Proses Bisnis Sistem Antrian Service Bengkel*, bengkel Tunas Ridean membutuhkan sistem antrian berbasis web (Monitor TV + Backend SA & Admin) dan mobile responsif (Check-In & Gate Out Security) yang membedakan antrian **Booking** dan **Non-Booking**, memanggil pelanggan dengan suara Bahasa Indonesia ter-generate otomatis, menetapkan antrian ke Service Advisor (SA) yang login, serta terintegrasi ke IDMS (`Reservation`, `Vehicle Information / Work Order`, dan `Service Queue`).
 - **User-specified:** Konfirmasi HR MSBU (email 18 Des 2026 & WhatsApp Theodora 19 Des 2026) menegaskan bahwa khusus kandidat **System Engineer .NET 365 (penempatan klien Tunas Ridean)** pengerjaan **menggunakan platform Microsoft Dynamics 365** dan mengabaikan instruksi penggunaan Odoo.
 - **User-specified (Tujuan bisnis / asumsi):** Mempercepat penerimaan kendaraan, membuat urutan layanan transparan bagi customer, memprioritaskan customer booking, dan menyediakan data waktu tunggu serta waktu layanan per SA sebagai dasar KPI.
 - **Unresolved:** Spesifikasi autentikasi & URL produksi API IDMS belum tersedia (`Catatan Tambahan #9`: *"API IDMS belum ada (dependency, mockup pakai data contoh)"*).
@@ -34,8 +34,8 @@
 - Penanganan seluruh 11 edge cases (**E1–E11**) dan automated test suite (`xUnit`).
 
 **Out of scope:**
-- Integrasi langsung ke server IDMS produksi Tunas Ridean (**Not applicable** — endpoint produksi tidak disediakan; digantikan Mock IDMS API per Catatan #9).
-- Perangkat keras printer termal fisik & mesin EDC pembayaran (**Not applicable** — tiket & QR Gate Pass disediakan secara digital/print-browser).
+- Integrasi langsung ke server IDMS produksi Tunas Ridean (**Not applicable** - endpoint produksi tidak disediakan; digantikan Mock IDMS API per Catatan #9).
+- Perangkat keras printer termal fisik & mesin EDC pembayaran (**Not applicable** - tiket & QR Gate Pass disediakan secara digital/print-browser).
 
 ## Functional requirements
 
@@ -46,7 +46,7 @@
 | **REQ-003** | Penomoran antrian terpisah `B-001` (Booking) dan `N-001` (Non-Booking), mulai dari 1 dan reset otomatis setiap hari pukul 00:00; antrian yang masih `Check In` saat reset ditutup otomatis sebagai `Cancelled` ("Batal / Tidak Terlayani") (**E9**). | Ringkasan, Alur 12, E9, Catatan #7 | User-specified |
 | **REQ-004** | Tolak check-in duplikat untuk nomor polisi yang sama di hari yang sama sambil menampilkan nomor antrian eksisting (**E3**); izinkan edit nomor polisi oleh Security/SA hanya sebelum antrian dipanggil dan catat ke audit log (**E4**). | E3, E4 | User-specified |
 | **REQ-005** | Pemanggilan SA: antrian Booking tampil di atas & tombol `Panggil Berikutnya` memprioritaskan Booking dulu, SA tetap bisa memilih nomor manual, SA bertanda `Khusus Booking` hanya bisa memanggil Booking, dengan concurrency locking atomik agar 2 SA bersamaan tidak mendapat nomor yang sama (**E6**). | Alur 7, E6, Catatan #1 | User-specified |
-| **REQ-006** | Siklus status lengkap `Check In -> On Progress -> Finish -> Gate Out`, mendukung `Panggil Ulang`, `Tidak Hadir` (tetap bisa dipanggil ulang s/d jam tutup cabang default 17:00 lalu otomatis `No Show` — **E5**), `Batal`, dan `Transfer ke SA lain` (**E8**). | Bagian 4, E5, E8, Catatan #4, #10 | User-specified |
+| **REQ-006** | Siklus status lengkap `Check In -> On Progress -> Finish -> Gate Out`, mendukung `Panggil Ulang`, `Tidak Hadir` (tetap bisa dipanggil ulang s/d jam tutup cabang default 17:00 lalu otomatis `No Show` - **E5**), `Batal`, dan `Transfer ke SA lain` (**E8**). | Bagian 4, E5, E8, Catatan #4, #10 | User-specified |
 | **REQ-007** | Monitor TV (2 layar identik tersinkron) menampilkan panel Booking & Non-Booking, nomor sedang dipanggil (besar), daftar menunggu **tanpa** mengekspos data PII/kendaraan IDMS, serta memutar suara TTS Bahasa Indonesia (*"Nomor antrian B 3, kendaraan B 1234 XYZ, silakan menuju meja 2"*) secara berurutan via FIFO queue (**E10**). | Bagian 1, 7, E10, Catatan #8, #11, #12 | User-specified |
 | **REQ-008** | Setelah pekerjaan selesai (`Finish`), SA memicu `Counter Call` (suara + monitor TV) untuk proses pembayaran; setelah lunas, Retail mendapat QR Gate Pass dan Security scan QR untuk Gate Out otomatis; Fleet boleh Gate Out via input nopol & cek PKB IDMS tanpa wajib lunas; Retail belum lunas ditolak. | Bagian 4, Catatan #5, #6 | User-specified |
 | **REQ-009** | Kirim data antrian ke IDMS `Service Queue` saat Check-In dan saat dipanggil/assign SA (serta perubahan status); jika IDMS down/timeout (**E7**), antrian tetap dibuat lokal sebagai Non-Booking (`Belum Terverifikasi` / `PendingSync`) dan disinkron ulang otomatis saat IDMS pulih. | Bagian 6, E7, Catatan #9 | User-specified |
@@ -65,6 +65,6 @@
 
 ## Open decisions
 
-- **Unresolved (ADR-005):** Skema autentikasi produksi IDMS (OAuth2 Client Credentials vs API Key vs Dataverse internal lookup jika IDMS berada pada tenant Dataverse yang sama) — perlu konfirmasi tim IT Tunas Ridean sebelum go-live.
-- **Unresolved:** Role & hak akses tenant Power Platform produksi (apakah pengguna Security memakai akun Dataverse Team Member atau portal terpisah) — saat ini dimodelkan dengan role berbasis profil pada runtime lokal dan Security Roles di panduan D365.
-- **Unresolved:** Apakah cetak fisik tiket antrian di Security menggunakan thermal printer Bluetooth atau hanya tampil layar/browser print — saat ini disediakan opsi tampilan tiket + browser print (opsional sesuai Alur 6).
+- **Unresolved (ADR-005):** Skema autentikasi produksi IDMS (OAuth2 Client Credentials vs API Key vs Dataverse internal lookup jika IDMS berada pada tenant Dataverse yang sama) - perlu konfirmasi tim IT Tunas Ridean sebelum go-live.
+- **Unresolved:** Role & hak akses tenant Power Platform produksi (apakah pengguna Security memakai akun Dataverse Team Member atau portal terpisah) - saat ini dimodelkan dengan role berbasis profil pada runtime lokal dan Security Roles di panduan D365.
+- **Unresolved:** Apakah cetak fisik tiket antrian di Security menggunakan thermal printer Bluetooth atau hanya tampil layar/browser print - saat ini disediakan opsi tampilan tiket + browser print (opsional sesuai Alur 6).

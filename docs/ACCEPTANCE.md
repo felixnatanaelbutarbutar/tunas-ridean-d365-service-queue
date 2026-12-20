@@ -1,4 +1,4 @@
-# Acceptance Criteria — Tunas Ridean Workshop Service Queue
+# Acceptance Criteria - Tunas Ridean Workshop Service Queue
 
 ## User or operator jobs
 
@@ -21,5 +21,5 @@
 
 ## Sign-off and readiness
 
-- **Readiness State saat ini:** **PASS_WITH_WARNINGS** — seluruh komponen teknis, build, 12/12 automated tests, live API E2E, dan D365 Solution ZIP selesai & terverifikasi.
+- **Readiness State saat ini:** **PASS_WITH_WARNINGS** - seluruh komponen teknis, build, 12/12 automated tests, live API E2E, dan D365 Solution ZIP selesai & terverifikasi.
 - **Stakeholder Sign-off:** `Unresolved` (menunggu penilaian tim rekrutmen teknis MSBU & Tunas Ridean setelah pengumpulan link GitHub).

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor TV Antrian Service Bengkel — Tunas Ridean</title>
+  <title>Monitor TV Antrian Service Bengkel - Tunas Ridean</title>
   <link rel="stylesheet" href="css/tr_theme.css" />
   <style>
     body {
@@ -223,7 +223,7 @@
       const params = new URLSearchParams(window.location.search);
       const screenNo = params.get("screen") || "1";
       document.getElementById("screenLabel").textContent =
-        screenNo === "2" ? "Monitor TV #2 — Ruang Tunggu Customer" : "Monitor TV #1 — Depan Meja Service Advisor";
+        screenNo === "2" ? "Monitor TV #2 - Ruang Tunggu Customer" : "Monitor TV #1 - Depan Meja Service Advisor";
 
       let audioEnabled = false;
       let isSpeaking = false;
@@ -239,7 +239,7 @@
         audioBtn.className = audioEnabled ? "btn btn-success btn-sm" : "btn btn-gold btn-sm";
         audioBtn.textContent = audioEnabled ? "Suara TTS Aktif" : "Aktifkan Suara TTS (id-ID)";
         if (audioEnabled) {
-          document.getElementById("voiceSubtitle").textContent = "Audio TTS Bahasa Indonesia aktif — siap memutar panggilan secara berurutan.";
+          document.getElementById("voiceSubtitle").textContent = "Audio TTS Bahasa Indonesia aktif - siap memutar panggilan secara berurutan.";
           processSpeechQueue();
         } else if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();

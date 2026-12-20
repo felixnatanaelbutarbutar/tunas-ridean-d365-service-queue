@@ -1,4 +1,4 @@
-# Audit Criteria & Governance — Tunas Ridean Workshop Service Queue
+# Audit Criteria & Governance - Tunas Ridean Workshop Service Queue
 
 ## Audit states
 

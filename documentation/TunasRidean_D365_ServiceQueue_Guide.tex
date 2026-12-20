@@ -1,14 +1,14 @@
 % !TEX TS-program = xelatex
 \documentclass[11pt,a4paper,oneside]{report}
 
-% --- Page Geometry & Spacing ---
+% - Page Geometry & Spacing ---
 \usepackage[top=2.4cm, bottom=2.4cm, left=2.5cm, right=2.4cm]{geometry}
 \usepackage{setspace}
 \setstretch{1.22}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 
-% --- Readable Modern Typography (XeLaTeX / Windows System Fonts) ---
+% - Readable Modern Typography (XeLaTeX / Windows System Fonts) ---
 \usepackage{fontspec}
 \setmainfont{Segoe UI}[
   UprightFont = segoeui.ttf,
@@ -23,7 +23,7 @@
   ItalicFont = consolai.ttf
 ]
 
-% --- Strict Monochrome (Black & White) Palette ---
+% - Strict Monochrome (Black & White) Palette ---
 \usepackage{xcolor}
 \definecolor{bwBlack}{HTML}{000000}
 \definecolor{bwInk}{HTML}{1A1A1A}
@@ -31,7 +31,7 @@
 \definecolor{bwRule}{HTML}{BDBDBD}
 \definecolor{bwShade}{HTML}{F5F5F5}
 
-% --- Tables, Graphics, Lists, Code & Headers ---
+% - Tables, Graphics, Lists, Code & Headers ---
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{booktabs}
@@ -51,7 +51,7 @@
   colorlinks=false
 }
 
-% --- Indonesian Standard Labels ---
+% - Indonesian Standard Labels ---
 \renewcommand{\contentsname}{Daftar Isi}
 \renewcommand{\listfigurename}{Daftar Gambar}
 \renewcommand{\listtablename}{Daftar Tabel}
@@ -59,7 +59,7 @@
 \renewcommand{\figurename}{Gambar}
 \renewcommand{\tablename}{Tabel}
 
-% --- Clean Monochrome Chapter & Section Styling ---
+% - Clean Monochrome Chapter & Section Styling ---
 \titleformat{\chapter}[display]
   {\normalfont\bfseries\color{bwBlack}}
   {\small\MakeUppercase{\chaptername\ \thechapter}\\[-4pt]\rule{\textwidth}{0.6pt}}
@@ -78,7 +78,7 @@
   {\thesubsection}{0.7em}{}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
-% --- Running Header & Footer (Monochrome) ---
+% - Running Header & Footer (Monochrome) ---
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\color{bwMuted}Tunas Ridean Service Queue (Dynamics 365 \& .NET)}
@@ -90,13 +90,13 @@
 
 \fancypagestyle{plain}{
   \fancyhf{}
-  \fancyfoot[L]{\footnotesize\color{bwMuted}Tunas Ridean Workshop Service Queue — Dynamics 365 \& .NET}
+  \fancyfoot[L]{\footnotesize\color{bwMuted}Tunas Ridean Workshop Service Queue - Dynamics 365 \& .NET}
   \fancyfoot[R]{\footnotesize\color{bwBlack}\textbf{\thepage}}
   \renewcommand{\headrulewidth}{0pt}
   \renewcommand{\footrulewidth}{0.4pt}
 }
 
-% --- Code Listing Style (Strict Black & White) ---
+% - Code Listing Style (Strict Black & White) ---
 \lstset{
   basicstyle=\ttfamily\footnotesize\color{bwInk},
   backgroundcolor=\color{bwShade},
@@ -111,7 +111,7 @@
   xrightmargin=6pt
 }
 
-% --- Caption & Framed Screenshot Helper ---
+% - Caption & Framed Screenshot Helper ---
 \captionsetup{
   font={small},
   labelfont={bf,color=bwBlack},
@@ -130,7 +130,7 @@
   \end{figure}
 }
 
-% --- Clean Monochrome Callout Box ---
+% - Clean Monochrome Callout Box ---
 \newcommand{\notebox}[2]{%
   \par\vspace{4pt}
   \noindent\fcolorbox{bwBlack}{bwShade}{%
@@ -151,19 +151,19 @@
 % ==============================================================================
 \begin{titlepage}
   \thispagestyle{empty}
-  \vspace*{0.2cm}
-  {\small\textbf{DOKUMENTASI TEKNIS, ARSITEKTUR, DAN PANDUAN PENGGUNAAN APLIKASI}}\\[4pt]
-  \rule{\textwidth}{1.5pt}
-  \vspace{0.7cm}
+  \vspace*{0pt}
+  {\small\textbf{DOKUMENTASI TEKNIS, ARSITEKTUR, DAN PANDUAN PENGGUNAAN APLIKASI}}\\[3pt]
+  \rule{\textwidth}{1.4pt}
+  \vspace{0.45cm}
 
-  {\Huge\bfseries\color{bwBlack} Sistem Antrian Service Bengkel\\[4pt] Tunas Ridean\par}
-  \vspace{0.3cm}
+  {\Huge\bfseries\color{bwBlack} Sistem Antrian Service Bengkel\\[3pt] Tunas Ridean\par}
+  \vspace{0.25cm}
   {\large\color{bwMuted} Implementasi Berbasis Microsoft Dynamics 365 (Dataverse),\\ C\# .NET Plugins \& Custom APIs, SignalR, dan Mock IDMS API\par}
-  \vspace{0.6cm}
+  \vspace{0.45cm}
   \rule{\textwidth}{0.6pt}
-  \vspace{0.6cm}
+  \vspace{0.4cm}
 
-  \renewcommand{\arraystretch}{1.28}
+  \renewcommand{\arraystretch}{1.18}
   \begin{tabular}{@{}p{4.3cm}p{11.1cm}@{}}
     \textbf{Kandidat} & Felix Natanael Butarbutar \\
     \textbf{Posisi Dilamar} & System Engineer .NET 365 \\
@@ -175,10 +175,10 @@
     \textbf{Tanggal Dokumen} & 20 Desember 2026 \\
   \end{tabular}
 
-  \vspace{0.5cm}
+  \vspace{0.35cm}
   \notebox{Ringkasan Dokumen bagi Penilai (Reviewer Guide)}{%
-    Dokumen ini dirancang \textit{self-contained}: penilai teknis cukup membaca dokumen ini untuk memahami arsitektur Microsoft Dynamics 365 \& .NET, rancangan entitas Dataverse, mekanisme backend Plugins/Custom APIs, penanganan seluruh 11 \textit{edge cases} (E1--E11), cara instalasi dan deployment via \texttt{pac CLI}, hingga panduan lengkap operasional disertai tangkapan layar (screenshot) seluruh halaman antarmuka frontend (Portal, Security Gate Desktop \& Mobile HP, Service Advisor Console, Monitor TV TTS Bahasa Indonesia, Admin \& KPI per SA, OpenAPI Swagger, serta portal Power Apps Solutions).}
-  \vspace{0.2cm}
+    Dokumen ini dirancang \textit{self-contained}: penilai teknis cukup membaca dokumen ini untuk memahami arsitektur Microsoft Dynamics 365 \& .NET, rancangan entitas Dataverse, mekanisme backend Plugins/Custom APIs, penanganan seluruh 11 \textit{edge cases} (E1-E11), cara instalasi dan deployment via \texttt{pac CLI}, hingga panduan lengkap operasional disertai tangkapan layar (screenshot) seluruh halaman antarmuka frontend (Portal, Security Gate Desktop \& Mobile HP, Service Advisor Console, Monitor TV TTS Bahasa Indonesia, Admin \& KPI per SA, OpenAPI Swagger, serta portal Power Apps Solutions).}
+  \vspace{0.15cm}
   \rule{\textwidth}{0.8pt}\\[2pt]
   {\footnotesize\color{bwMuted}\hfill Dokumen Monochrome Print-Ready \textbar{} Disusun dengan XeLaTeX}
 \end{titlepage}
@@ -367,9 +367,9 @@ Proyek \texttt{TunasRidean.ServiceQueue.Plugins} dikompilasi untuk \texttt{.NET 
 \section{Scheduled Background Jobs (.NET \texttt{BackgroundService})}
 Pada \texttt{QueueMaintenanceHostedService.cs}, tiga tugas terjadwal berjalan otomatis (dan dapat dipicu manual dari Admin Dashboard untuk keperluan demo):
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{\texttt{IdmsRetrySyncJob} (setiap 15 detik — E7):} Mengambil seluruh antrian berstatus \texttt{PendingSync}/\texttt{Failed} dan melakukan sinkronisasi ulang otomatis ke IDMS begitu API IDMS pulih.
-  \item \textbf{\texttt{ClosingTimeNoShowJob} (setiap menit pasca jam tutup — E5):} Membandingkan waktu lokal WIB dengan \texttt{Branch.ClosingTime} (default \texttt{17:00}); antrian berstatus \texttt{CheckIn} dengan sub-status \texttt{Absent}/\texttt{Calling} otomatis diubah menjadi \texttt{NoShow}.
-  \item \textbf{\texttt{DailyQueueResetJob} (pukul \texttt{00:00} WIB — E9):} Menutup seluruh antrian \texttt{CheckIn} tersisa dari tanggal sebelumnya sebagai \texttt{Cancelled} (\textit{Tidak Terlayani}) agar laporan akurat; counter tanggal baru otomatis dimulai dari \texttt{B-001} dan \texttt{N-001}.
+  \item \textbf{\texttt{IdmsRetrySyncJob} (setiap 15 detik - E7):} Mengambil seluruh antrian berstatus \texttt{PendingSync}/\texttt{Failed} dan melakukan sinkronisasi ulang otomatis ke IDMS begitu API IDMS pulih.
+  \item \textbf{\texttt{ClosingTimeNoShowJob} (setiap menit pasca jam tutup - E5):} Membandingkan waktu lokal WIB dengan \texttt{Branch.ClosingTime} (default \texttt{17:00}); antrian berstatus \texttt{CheckIn} dengan sub-status \texttt{Absent}/\texttt{Calling} otomatis diubah menjadi \texttt{NoShow}.
+  \item \textbf{\texttt{DailyQueueResetJob} (pukul \texttt{00:00} WIB - E9):} Menutup seluruh antrian \texttt{CheckIn} tersisa dari tanggal sebelumnya sebagai \texttt{Cancelled} (\textit{Tidak Terlayani}) agar laporan akurat; counter tanggal baru otomatis dimulai dari \texttt{B-001} dan \texttt{N-001}.
 \end{itemize}
 
 \section{Daftar Endpoint REST, Custom APIs, dan Mock IDMS}
@@ -478,7 +478,7 @@ Buka \texttt{http://localhost:5000}. Pada bagian atas tampil \textit{telemetry s
 
 \capturefig{../assets/screenshots/01_portal_launcher.png}{0.96}{Halaman Portal Utama (\texttt{index.html}): akses cepat ke seluruh peran operasional dan status sistem real-time.}{fig:portal}
 
-\section{Pos Security — Check-In Kendaraan dan Koreksi Nopol (E4)}
+\section{Pos Security - Check-In Kendaraan dan Koreksi Nopol (E4)}
 \textbf{Cara penggunaan:}
 \begin{enumerate}[leftmargin=1.5em]
   \item Buka \texttt{/security-mobile.html} (otomatis tampil penuh 2 kolom pada desktop/tablet dan 1 kolom pada layar HP).
@@ -493,7 +493,7 @@ Untuk menguji ergonomi layar ponsel langsung dari desktop, pengguna dapat meneka
 
 \capturefig{../assets/screenshots/03_security_mobile_phone.png}{0.44}{Layar Pos Security pada tampilan responsif Mobile HP (\texttt{Mode Layar HP}).}{fig:sec_mobile}
 
-\section{Pos Security — Gate Out (Scan QR Retail vs Cek Nopol Fleet)}
+\section{Pos Security - Gate Out (Scan QR Retail vs Cek Nopol Fleet)}
 \textbf{Cara penggunaan:}
 \begin{enumerate}[leftmargin=1.5em]
   \item Pindah ke tab \textbf{Gate Out (QR / Fleet)}.
@@ -503,7 +503,7 @@ Untuk menguji ergonomi layar ponsel langsung dari desktop, pengguna dapat meneka
 
 \capturefig{../assets/screenshots/04_security_gateout_qr_fleet.png}{0.96}{Tab Gate Out pada Pos Security: kamera scanner QR Retail lunas dan pengecekan PKB Fleet berdasarkan nomor polisi.}{fig:sec_gateout}
 
-\section{Service Advisor Console — Pemanggilan Prioritas Booking \& Detail IDMS}
+\section{Service Advisor Console - Pemanggilan Prioritas Booking \& Detail IDMS}
 \textbf{Cara penggunaan:}
 \begin{enumerate}[leftmargin=1.5em]
   \item Buka \texttt{/sa-console.html} dan pilih profil SA aktif pada \textit{command bar} atas (mis. \texttt{SA-01 Rizky Pratama [Khusus Booking]} atau \texttt{SA-02 Dina Maharani}).
@@ -513,12 +513,12 @@ Untuk menguji ergonomi layar ponsel langsung dari desktop, pengguna dapat meneka
 
 \capturefig{../assets/screenshots/05_sa_console_active_call.png}{0.96}{Service Advisor Console: daftar prioritas Booking di atas Non-Booking serta detail kendaraan IDMS dan tombol aksi SA.}{fig:sa_active}
 
-\section{Service Advisor — Finish, Counter Call Pembayaran, dan QR Gate Pass}
+\section{Service Advisor - Finish, Counter Call Pembayaran, dan QR Gate Pass}
 Setelah kendaraan selesai dikerjakan di bengkel, SA menekan \textbf{Selesai Pekerjaan (Finish)} (durasi layanan tercatat otomatis untuk KPI), lalu menekan \textbf{Counter Call Pembayaran} agar Monitor TV memanggil pelanggan ke kasir. Setelah pembayaran diterima, tombol \textbf{Konfirmasi Lunas \& Terbitkan QR} menghasilkan \textbf{QR Gate Pass} yang siap dicetak atau di-scan oleh Security saat Gate Out.
 
 \capturefig{../assets/screenshots/06_sa_console_qr_gatepass.png}{0.96}{SA Console pada tab \textit{On Progress / Finish}: menampilkan tombol Counter Call Pembayaran dan kartu QR Gate Pass Retail Lunas.}{fig:sa_qr}
 
-\section{Service Advisor — Pelengkapan Data Customer Baru (E1) \& Transfer SA (E8)}
+\section{Service Advisor - Pelengkapan Data Customer Baru (E1) \& Transfer SA (E8)}
 Jika nomor polisi tidak ditemukan di IDMS (\texttt{D 9999 NEW}), sistem memberi badge \textbf{Customer Baru} dan menampilkan form inline di panel kanan SA Console agar SA dapat melengkapi Nama, No. HP, Model, Warna, dan Tipe Customer (\texttt{Retail}/\texttt{Fleet}) tanpa berpindah halaman.
 
 \capturefig{../assets/screenshots/07_sa_console_new_customer_e1.png}{0.96}{SA Console pada tiket Customer Baru (\texttt{N-003}): menampilkan Koreksi Nopol Pra-Panggil (E4) dan form inline Lengkapi Data Customer Baru (E1).}{fig:sa_newcust}
@@ -540,27 +540,27 @@ Buka \texttt{/admin-dashboard.html} untuk mengakses 5 modul manajerial berikut:
 \subsection{Laporan KPI Waktu Tunggu dan Waktu Layanan per SA}
 Menampilkan 8 kartu ringkasan operasional harian, tabel performa terperinci per Service Advisor beserta visualisasi perbandingan rata-rata waktu tunggu dan durasi layanan, serta tombol \textbf{Export CSV}.
 
-\capturefig{../assets/screenshots/09_admin_kpi_per_sa.png}{0.96}{Admin Dashboard — Tab Laporan KPI per SA dengan ringkasan harian, grafik batang waktu tunggu/layanan, dan Export CSV.}{fig:admin_kpi}
+\capturefig{../assets/screenshots/09_admin_kpi_per_sa.png}{0.96}{Admin Dashboard - Tab Laporan KPI per SA dengan ringkasan harian, grafik batang waktu tunggu/layanan, dan Export CSV.}{fig:admin_kpi}
 
 \subsection{Master Service Advisor dan Counter}
 Menambah atau mengubah SA, menetapkan nomor meja, mengaktifkan/menonaktifkan SA, serta mengatur flag \textbf{Khusus Booking}.
 
-\capturefig{../assets/screenshots/10_admin_master_sa.png}{0.96}{Admin Dashboard — Tab Master SA \& Meja untuk pengelolaan petugas dan pembatasan \textit{Khusus Booking}.}{fig:admin_sa}
+\capturefig{../assets/screenshots/10_admin_master_sa.png}{0.96}{Admin Dashboard - Tab Master SA \& Meja untuk pengelolaan petugas dan pembatasan \textit{Khusus Booking}.}{fig:admin_sa}
 
 \subsection{Konfigurasi Cabang, Toleransi Booking (E2), Jam Tutup (E5), dan Suara TTS}
 Mengatur nama cabang, \textbf{Toleransi Booking} (\texttt{0} = tanpa batas, \texttt{1--7} = $\pm N$ hari), \textbf{Jam Tutup} (\texttt{17:00} WIB), jumlah monitor, kecepatan suara TTS, serta template kalimat panggilan lengkap dengan tombol uji suara langsung.
 
-\capturefig{../assets/screenshots/11_admin_branch_tts_config.png}{0.96}{Admin Dashboard — Tab Konfigurasi Cabang, Toleransi Booking (E2), Jam Tutup (E5), dan Template TTS.}{fig:admin_cfg}
+\capturefig{../assets/screenshots/11_admin_branch_tts_config.png}{0.96}{Admin Dashboard - Tab Konfigurasi Cabang, Toleransi Booking (E2), Jam Tutup (E5), dan Template TTS.}{fig:admin_cfg}
 
 \subsection{Audit Log Sistem}
 Mencatat secara kronologis setiap aktivitas sensitif: \texttt{CheckIn}, \texttt{EditPlate} (E4), \texttt{Call}, \texttt{TransferSA} (E8), \texttt{StartService}, \texttt{Finish}, \texttt{CounterCall}, \texttt{MarkPaid}, \texttt{GateOut}, \texttt{AutoNoShow} (E5), dan \texttt{DailyResetCancel} (E9).
 
-\capturefig{../assets/screenshots/12_admin_audit_log.png}{0.96}{Admin Dashboard — Tab Audit Log menampilkan riwayat perubahan nopol, transfer SA, pembayaran, dan status antrian.}{fig:admin_audit}
+\capturefig{../assets/screenshots/12_admin_audit_log.png}{0.96}{Admin Dashboard - Tab Audit Log menampilkan riwayat perubahan nopol, transfer SA, pembayaran, dan status antrian.}{fig:admin_audit}
 
 \subsection{Monitoring IDMS Sync, Simulasi Outage (E7), dan Trigger Manual Jobs}
 Memungkinkan Kepala Bengkel atau penilai menyimulasikan kondisi \textbf{IDMS DOWN} (menguji fallback lokal E7), memulihkan IDMS, memicu manual \texttt{IdmsRetrySyncJob}, \texttt{ClosingTimeNoShowJob (17:00)}, dan \texttt{DailyQueueResetJob (00:00)}, serta memeriksa tabel seluruh Service Queue yang telah diterima Mock IDMS API.
 
-\capturefig{../assets/screenshots/13_admin_idms_sync_jobs.png}{0.96}{Admin Dashboard — Tab IDMS Sync \& Scheduled Jobs lengkap dengan daftar Service Queue tersinkronisasi dan kontrol simulasi E5/E7/E9.}{fig:admin_idms}
+\capturefig{../assets/screenshots/13_admin_idms_sync_jobs.png}{0.96}{Admin Dashboard - Tab IDMS Sync \& Scheduled Jobs lengkap dengan daftar Service Queue tersinkronisasi dan kontrol simulasi E5/E7/E9.}{fig:admin_idms}
 
 \section{Dokumentasi Interaktif OpenAPI Swagger}
 Seluruh endpoint Custom API D365, operasional antrian, Monitor TV, dan Admin tersedia secara interaktif pada \texttt{http://localhost:5000/swagger}.

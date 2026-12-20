@@ -1,4 +1,4 @@
-# Changelog — Tunas Ridean Workshop Service Queue
+# Changelog - Tunas Ridean Workshop Service Queue
 
 ## Unreleased
 

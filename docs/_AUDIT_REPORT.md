@@ -1,8 +1,8 @@
-# Audit Report — Tunas Ridean Workshop Service Queue
+# Audit Report - Tunas Ridean Workshop Service Queue
 
 ## Audit status
 
-- **Current Audit Status:** **PASS_WITH_WARNINGS** *(Verified Snapshot — 2026-12-20)*
+- **Current Audit Status:** **PASS_WITH_WARNINGS** *(Verified Snapshot - 2026-12-20)*
 - **Ringkasan:** Nol hard fail; seluruh build `.NET 8` + `net462` D365 Plugins (0 error, 0 warning), **12/12** automated integration & security tests (`TC-001`..`TC-012` & `THREAT-001`..`THREAT-006`), `pac solution pack` (`Unmanaged` & `Managed` `.zip`), live E2E HTTP/API smoke test, inspeksi visual 14 screenshot HD frontend + 2 screenshot Power Apps Solutions, serta kompilasi PDF LaTeX hitam-putih ([TunasRidean_D365_ServiceQueue_Guide.pdf](../documentation/TunasRidean_D365_ServiceQueue_Guide.pdf)) lulus dengan bukti **Observed**. Status `PASS_WITH_WARNINGS` ditetapkan secara jujur karena spesifikasi API IDMS produksi Tunas Ridean belum tersedia (`Catatan #9`).
 
 ## Checks and evidence
@@ -22,8 +22,8 @@
 
 - **AUD-001 (Resolved):** `ServiceQueueManager`, Controllers, Background Jobs (E5/E7/E9), dan 5 Web Resources selesai dan terverifikasi live.
 - **AUD-002 (Resolved):** `pac solution pack` Unmanaged/Managed & 12/12 `xUnit` tests lulus penuh.
-- **AUD-003 (Warning — External Dependency):** Spesifikasi & autentikasi API IDMS produksi Tunas Ridean belum tersedia (`Catatan #9`) -> dimitigasi dengan `MockIdmsApi` & `HybridIdmsGateway` (`ADR-005`).
-- **AUD-004 (Warning — Visual Check Pending):** Inspeksi render layar pada browser belum dilakukan secara otomatis karena Chrome remote debugging belum aktif; kandidat disarankan membuka `http://localhost:5000` di Chrome lokal sebelum submit.
+- **AUD-003 (Warning - External Dependency):** Spesifikasi & autentikasi API IDMS produksi Tunas Ridean belum tersedia (`Catatan #9`) -> dimitigasi dengan `MockIdmsApi` & `HybridIdmsGateway` (`ADR-005`).
+- **AUD-004 (Warning - Visual Check Pending):** Inspeksi render layar pada browser belum dilakukan secara otomatis karena Chrome remote debugging belum aktif; kandidat disarankan membuka `http://localhost:5000` di Chrome lokal sebelum submit.
 
 ## Remediation
 

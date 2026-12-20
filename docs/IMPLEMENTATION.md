@@ -1,4 +1,4 @@
-# Implementation Plan — Tunas Ridean Workshop Service Queue
+# Implementation Plan - Tunas Ridean Workshop Service Queue
 
 Daftar tugas rinci, dependensi, batas perubahan, dan kriteria penerimaan dikelola di companion artifact: [IMPLEMENTATION_BACKLOG.md](../planning/architect-docs-engine/IMPLEMENTATION_BACKLOG.md).
 
@@ -16,10 +16,10 @@ Daftar tugas rinci, dependensi, batas perubahan, dan kriteria penerimaan dikelol
 
 ## Milestones
 
-1. **M1 — Architecture, Domain & D365 Plugins (`TASK-001`, `TASK-002`):** Schema Dataverse, rules engine E1–E11, strong-name signed `net462` Plugins & Custom APIs.
-2. **M2 — Mock IDMS API, Runtime Host & Scheduled Jobs (`TASK-003`, `TASK-004`):** Persistence SQLite mirror, concurrency lock E6, SignalR hub, dan 3 background jobs (00:00 reset, 17:00 NoShow, IDMS retry).
-3. **M3 — Dual-Mode Dynamics 365 Web Resources (`TASK-005`, `TASK-006`):** Mobile Security (Check-In + QR/Fleet Gate Out), SA Console, Monitor TV (TTS FIFO E10, nol PII), dan Admin & KPI Portal.
-4. **M4 — Dataverse Solution Packaging & Automated Verification (`TASK-007`, `TASK-008`, `TASK-009`):** `pac solution pack` Unmanaged/Managed ZIP, xUnit test suite, E2E verification, dan kesiapan repo GitHub.
+1. **M1 - Architecture, Domain & D365 Plugins (`TASK-001`, `TASK-002`):** Schema Dataverse, rules engine E1–E11, strong-name signed `net462` Plugins & Custom APIs.
+2. **M2 - Mock IDMS API, Runtime Host & Scheduled Jobs (`TASK-003`, `TASK-004`):** Persistence SQLite mirror, concurrency lock E6, SignalR hub, dan 3 background jobs (00:00 reset, 17:00 NoShow, IDMS retry).
+3. **M3 - Dual-Mode Dynamics 365 Web Resources (`TASK-005`, `TASK-006`):** Mobile Security (Check-In + QR/Fleet Gate Out), SA Console, Monitor TV (TTS FIFO E10, nol PII), dan Admin & KPI Portal.
+4. **M4 - Dataverse Solution Packaging & Automated Verification (`TASK-007`, `TASK-008`, `TASK-009`):** `pac solution pack` Unmanaged/Managed ZIP, xUnit test suite, E2E verification, dan kesiapan repo GitHub.
 
 ## Verification and rollback
 

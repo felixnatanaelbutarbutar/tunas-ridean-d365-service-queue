@@ -1,4 +1,4 @@
-# Technology Stack — Tunas Ridean Workshop Service Queue
+# Technology Stack - Tunas Ridean Workshop Service Queue
 
 ## Observed stack
 

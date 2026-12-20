@@ -1,8 +1,8 @@
-# Testing Strategy & Verification Cases — Tunas Ridean Workshop Service Queue
+# Testing Strategy & Verification Cases - Tunas Ridean Workshop Service Queue
 
 ## Evidence and commands
 
-- **Command build & test (Observed — 2026-12-20):**
+- **Command build & test (Observed - 2026-12-20):**
   ```powershell
   $env:DOTNET_ROOT = "$env:USERPROFILE\.dotnet"
   $env:Path = "$env:USERPROFILE\.dotnet;$env:USERPROFILE\.dotnet\tools;$env:Path"
