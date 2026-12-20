@@ -171,7 +171,7 @@
     \textbf{Platform Utama} & Microsoft Dynamics 365 (Dataverse), .NET Framework 4.6.2 (Plugins), .NET 8 LTS \\
     \textbf{Repositori GitHub} & {\footnotesize\url{https://github.com/felixnatanaelbutarbutar/tunas-ridean-d365-service-queue}} \\
     \textbf{Paket Solusi D365} & \texttt{TunasRideanServiceQueue.zip} (Unmanaged) \& \texttt{\_managed.zip} (Managed) \\
-    \textbf{Status Verifikasi} & Build 0 Error / 0 Warning \textbar{} 12/12 Automated Tests Passed \textbar{} E2E Verified \\
+    \textbf{Status Verifikasi} & Build 0 Error / 0 Warning \textbar{} 13/13 Automated Tests Passed \textbar{} GitHub Actions CI Passing \\
     \textbf{Tanggal Dokumen} & 20 Desember 2026 \\
   \end{tabular}
 
@@ -279,7 +279,11 @@ Struktur direktori repositori disusun rapi agar penilai dapat menavigasi kode, p
 
 \begin{lstlisting}[language={}]
 tunas-ridean-d365-service-queue/
-|-- README.md                                  # Panduan cepat reviewer, fitur, data uji, & link PDF
+|-- README.md                                  # Panduan cepat reviewer, badge CI, galeri UI, & link PDF
+|-- .github/workflows/ci-alm.yml               # GitHub Actions CI & Power Platform ALM pipeline
+|-- Dockerfile.host / Dockerfile.idms          # Multi-stage .NET 8 Dockerfiles
+|-- docker-compose.yml                         # Multi-service stack (Host :5000 <-> MockIdmsApi :5100)
+|-- scripts/                                   # Skrip otomasi demo (run-demo.ps1) & ALM (deploy-d365.ps1)
 |-- TunasRidean.ServiceQueue.sln               # Root .NET Solution (5 proyek)
 |-- TunasRidean.ServiceQueue.snk               # Strong-name key (RSA-2048) untuk D365 Plugins
 |-- documentation/
@@ -295,10 +299,10 @@ tunas-ridean-d365-service-queue/
 |   |-- TunasRidean.ServiceQueue.Domain/       # Entities, Enums, IDMS DTOs, QueueBusinessRules (net8.0;net462)
 |   |-- TunasRidean.ServiceQueue.Plugins/      # Strong-name signed Dataverse Plugins & Custom APIs (net462)
 |   |-- TunasRidean.ServiceQueue.MockIdmsApi/  # Mock IDMS Web API (.NET 8) + Data sintetis & Outage toggle
-|   |-- TunasRidean.ServiceQueue.Host/         # .NET 8 Runtime Host, SQLite, SignalR, Scheduled Jobs (E5/E7/E9)
+|   |-- TunasRidean.ServiceQueue.Host/         # .NET 8 Runtime, SQLite, SignalR, /health, CorrelationId, Jobs
 |   `-- TunasRidean.ServiceQueue.WebResources/ # Dual-mode HTML/CSS/JS Web Resources (5 halaman + Form Script)
 |-- tests/
-|   `-- TunasRidean.ServiceQueue.Tests/        # 12 xUnit Integration, Concurrency & Security Tests
+|   `-- TunasRidean.ServiceQueue.Tests/        # 13 xUnit Integration, Concurrency, Security & Health Tests
 |-- docs/                                      # 21 dokumen arsitektur kanonis (PRD, ERD, Security, Traceability, dll.)
 `-- planning/architect-docs-engine/            # 4 handoff artifacts (Decision Register, Backlog, Security & UI Matrix)
 \end{lstlisting}
@@ -390,6 +394,7 @@ Pada \texttt{QueueMaintenanceHostedService.cs}, tiga tugas terjadwal berjalan ot
     \texttt{GET} & \texttt{/api/tv/state} + \texttt{/hubs/queue} & State Monitor TV bebas PII + real-time SignalR hub \\
     \texttt{GET/PUT} & \texttt{/api/admin/\{config|advisors|kpi|audit-logs\}} & Manajemen master cabang/SA, KPI per SA, dan Audit Log \\
     \texttt{POST} & \texttt{/api/admin/jobs/\{job\}} & Trigger manual \texttt{run-noshow}, \texttt{run-daily-reset}, \texttt{run-idms-retry} \\
+    \texttt{GET} & \texttt{/health} & System Healthcheck (DB, IDMS, PendingSync) + \texttt{X-Correlation-Id} \\
     \texttt{GET/POST} & \texttt{/api/idms/\{reservations|vehicles-wo|service-queues\}} & Mock IDMS API + \texttt{simulate-outage} (E7) \\
     \bottomrule
   \end{tabularx}
@@ -436,13 +441,13 @@ Prasyarat: \textbf{.NET 8 SDK}. Cukup jalankan perintah berikut dari root folder
 # 1. Build seluruh solution (.NET 8 + net462 D365 Plugins)
 dotnet build TunasRidean.ServiceQueue.sln -c Release
 
-# 2. Jalankan seluruh 12 automated tests (E1-E11, Concurrency E6, Security)
+# 2. Jalankan seluruh 13 automated tests (E1-E11, Concurrency E6, Security, Health)
 dotnet test TunasRidean.ServiceQueue.sln -c Release --verbosity normal
 
-# 3. Jalankan server lokal (Portal + 4 Web UIs + Embedded Mock IDMS + Swagger)
+# 3. Jalankan server lokal (atau gunakan .\scripts\run-demo.ps1 / docker compose up --build)
 dotnet run --project src/TunasRidean.ServiceQueue.Host
 \end{lstlisting}
-Aplikasi langsung aktif pada \texttt{http://localhost:5000} dengan database SQLite otomatis ter-seed (1 Cabang \texttt{TR-JKT01}, 4 Service Advisor termasuk \texttt{SA-01 Khusus Booking}, dan 9 fixture kendaraan/reservasi Mock IDMS).
+Aplikasi langsung aktif pada \texttt{http://localhost:5000} (lengkap dengan endpoint observabilitas \texttt{/health} dan header \texttt{X-Correlation-Id}). Selain itu, pipeline \textbf{GitHub Actions CI \& Dynamics 365 ALM} (\texttt{.github/workflows/ci-alm.yml}) secara otomatis menjalankan build \texttt{.NET 8 + net462}, seluruh 13 xUnit tests, \texttt{pac solution pack}, validasi dokumentasi, dan mengunggah artifact rilis pada setiap push.
 
 \section{Packaging dan Deployment ke Microsoft Dynamics 365 (Dataverse)}
 Paket solusi dikemas menggunakan \textbf{Microsoft Power Platform CLI (\texttt{pac} v1.44.2)}:
@@ -572,10 +577,10 @@ Seluruh endpoint Custom API D365, operasional antrian, Monitor TV, dan Admin ter
 % ==============================================================================
 \chapter{Hasil Pengujian Terotomatisasi dan Verifikasi Keamanan}
 
-Seluruh pengujian dijalankan terhadap SQLite in-memory terisolasi melalui perintah \texttt{dotnet test TunasRidean.ServiceQueue.sln -c Release} dengan hasil \textbf{12 Passed, 0 Failed, 0 Skipped}.
+Seluruh pengujian dijalankan terhadap SQLite in-memory terisolasi melalui perintah \texttt{dotnet test TunasRidean.ServiceQueue.sln -c Release} (serta terverifikasi otomatis di GitHub Actions CI) dengan hasil \textbf{13 Passed, 0 Failed, 0 Skipped}.
 
 \begin{longtable}{@{}p{1.5cm}p{5.5cm}p{6.2cm}p{1.9cm}@{}}
-  \caption{Ringkasan Hasil 12 Automated Integration \& Security Tests (xUnit)} \label{tab:tests} \\
+  \caption{Ringkasan Hasil 13 Automated Integration, Security \& Health Tests (xUnit)} \label{tab:tests} \\
   \toprule
   \textbf{Test ID} & \textbf{Cakupan Uji} & \textbf{Hasil Verifikasi Teramati} & \textbf{Status} \\
   \midrule
@@ -598,6 +603,7 @@ Seluruh pengujian dijalankan terhadap SQLite in-memory terisolasi melalui perint
   \texttt{TC-010} & IDMS Outage Fallback \& Retry E7 & Check-in tetap lokal (\texttt{PendingSync}); auto \texttt{Synced} setelah pulih & \textbf{Pass} \\
   \texttt{TC-011} & Reset Harian 00:00 E9 \& KPI per SA & Tiket sisa kemarin ditutup \texttt{Cancelled}; counter mulai \texttt{B-001}; KPI akurat & \textbf{Pass} \\
   \texttt{TC-012} & Privasi TV (\texttt{THREAT-002}), XSS (\texttt{THREAT-006}), FIFO E10 & Payload TV bebas PII IDMS; XSS ditolak/dibersihkan; \texttt{SequenceNo} monotonik & \textbf{Pass} \\
+  \texttt{TC-013} & Observabilitas \texttt{/health} \& \texttt{X-Correlation-Id} & Laporan \texttt{Healthy} normal dan \texttt{Degraded} saat IDMS outage (E7) & \textbf{Pass} \\
 \end{longtable}
 
 \section{Kesimpulan Kesiapan Evaluasi}

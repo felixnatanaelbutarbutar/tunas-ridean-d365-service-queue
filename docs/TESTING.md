@@ -10,7 +10,8 @@
   ```
 - **Hasil Teramati (Observed):**
   - `Build succeeded. 0 Warning(s), 0 Error(s)` untuk seluruh 5 proyek (`Domain net8.0;net462`, `Plugins net462`, `MockIdmsApi`, `Host`, `Tests`).
-  - `Test Run Successful. Total tests: 12, Passed: 12, Failed: 0 (3.77s)`.
+  - `Test Run Successful. Total tests: 13, Passed: 13, Failed: 0`.
+  - GitHub Actions CI & Dynamics 365 ALM (`.github/workflows/ci-alm.yml`): **Passing** (build `.NET 8` + `net462`, 13/13 xUnit tests, `pac solution pack`, docs hygiene, & artifact upload).
   - `pac solution pack --packagetype Both` lulus bersih menghasilkan `TunasRideanServiceQueue.zip` (36,026 B) dan `TunasRideanServiceQueue_managed.zip` (36,027 B).
   - Live E2E HTTP/API smoke test pada `http://localhost:5000` lulus penuh (`HTTP 200` semua layar + Swagger, `TV PII Leak Check: HasPII=False`, Gate Out Retail QR `Allowed=True`, KPI `Total=1, GateOut=1`).
 
@@ -30,6 +31,7 @@
 | **TC-010** | `TC010_IdmsOutage_E7_CreatesLocalQueue_AndAutoRetriesOnRecovery` | Saat IDMS outage, check-in sukses lokal (`NonBooking`, `IsUnverified=true`, `PendingSync`); pasca recovery retry job mengubah menjadi `Synced` | `REQ-009`, `NFR-003` | **Pass (Observed)** |
 | **TC-011** | `TC011_DailyReset_E9_And_KpiReportPerSa` | Reset 00:00 menutup tiket menunggu hari sebelumnya menjadi `Cancelled`, hari baru mulai `B-001`, dan KPI per SA terhitung akurat | `REQ-003`, `REQ-010` | **Pass (Observed)** |
 | **TC-012** | `TC012_THREAT002_THREAT006_TvMonitorNoPii_And_FifoVoiceQueue_E10` | Payload `GetTvMonitorStateAsync` bebas PII IDMS; XSS payload ditolak/dibersihkan; `SequenceNo` TTS monotonik FIFO | `REQ-007`, `NFR-004`, `THREAT-002`, `THREAT-006` | **Pass (Observed)** |
+| **TC-013** | `TC013_HealthEndpoint_ReportsHealthyAndDegradedAccurately` | Endpoint `/health` & `X-Correlation-Id` melaporkan `Healthy` normal dan `Degraded` saat simulasi IDMS Outage (E7) | `NFR-003`, `REQ-009` | **Pass (Observed)** |
 
 ## Coverage and nonfunctional checks
 

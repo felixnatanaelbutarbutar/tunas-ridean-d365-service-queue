@@ -12,4 +12,6 @@
   - `TunasRidean.ServiceQueue.MockIdmsApi` (`.NET 8`) dengan fixture sintetis Tunas Ridean & Outage Simulator (E7).
   - `TunasRidean.ServiceQueue.Host` (`.NET 8` + EF Core SQLite + SignalR + 3 Scheduled Jobs E5/E7/E9) dan 5 Dual-Mode Web Resources (`index.html`, `security-mobile.html`, `sa-console.html`, `tv-monitor.html`, `admin-dashboard.html`).
   - Paket Dynamics 365 Solution (`d365-solution/dist/TunasRideanServiceQueue.zip` & `_managed.zip`) via `pac solution pack`.
-  - 12/12 `xUnit` integration & security tests lulus + live E2E smoke test terverifikasi.
+  - GitHub Actions CI & Dynamics 365 ALM pipeline (`.github/workflows/ci-alm.yml`), Multi-Service Docker Compose (`Dockerfile.host`, `Dockerfile.idms`, `docker-compose.yml`), `/health` + `X-Correlation-Id` observability middleware, dan skrip ALM (`scripts/run-demo.ps1`, `scripts/deploy-d365.ps1`).
+  - Dokumentasi lengkap: PDF monokrom XeLaTeX 33 halaman dengan Daftar Isi & 16 screenshot HD (`documentation/TunasRidean_D365_ServiceQueue_Guide.pdf`).
+  - 13/13 `xUnit` integration, security & observability tests lulus + CI Passing + live E2E smoke test terverifikasi.

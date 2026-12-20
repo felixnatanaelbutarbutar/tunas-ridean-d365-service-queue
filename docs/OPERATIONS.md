@@ -12,13 +12,15 @@
 
 ## Configuration and startup
 
-### Menjalankan Local Runtime (Zero-Config Demo)
+### Menjalankan Local Runtime (Zero-Config Demo atau Docker Compose)
 ```powershell
-$env:DOTNET_ROOT = "$env:USERPROFILE\.dotnet"
-$env:Path = "$env:USERPROFILE\.dotnet;$env:USERPROFILE\.dotnet\tools;$env:Path"
-dotnet run --project src/TunasRidean.ServiceQueue.Host
+# Opsi A: One-click PowerShell demo script (build + 13/13 tests + run)
+.\scripts\run-demo.ps1
+
+# Opsi B: Multi-service Docker Compose (Host :5000 <-> MockIdmsApi :5100)
+docker compose up --build
 ```
-Buka `http://localhost:5000` untuk memilih peran: Security Mobile, SA Console, Monitor TV #1/#2, Admin & KPI Portal, atau Swagger API (`/swagger`).
+Buka `http://localhost:5000` untuk memilih peran: Security Gate, SA Console, Monitor TV #1/#2, Admin & KPI Portal, System Health (`/health`), atau Swagger API (`/swagger`).
 
 ### Variabel Konfigurasi (`appsettings.json`)
 - `ConnectionStrings:DefaultConnection` - path SQLite lokal (default `Data Source=data/servicequeue.db`).
@@ -27,23 +29,23 @@ Buka `http://localhost:5000` untuk memilih peran: Security Mobile, SA Console, M
 
 ## Deploy and recovery
 
-### Deploy ke Microsoft Dynamics 365 via `pac` CLI
+### Deploy ke Microsoft Dynamics 365 via `pac` CLI atau Skrip ALM
 ```powershell
-# 1. Authenticate ke environment Dataverse target
+# Opsi otomatis menggunakan skrip ALM
+.\scripts\deploy-d365.ps1 -EnvironmentUrl "https://<org>.crm5.dynamics.com" -PackageType Unmanaged
+
+# Atau manual per langkah:
 pac auth create --environment https://<org>.crm5.dynamics.com
-
-# 2. Import Solution (Unmanaged untuk Dev, atau _managed.zip untuk UAT/Prod)
 pac solution import --path d365-solution/dist/TunasRideanServiceQueue.zip --activate-plugins --force-overwrite
-
-# 3. Publish semua customizations
 pac solution publish
 ```
+CI/CD otomatis berjalan pada setiap push ke `main` melalui `.github/workflows/ci-alm.yml` (build `.NET 8` + `net462` Plugins, 13/13 xUnit tests, `pac solution pack`, dan upload artifact `.zip` + signed Plugin DLL).
 - **Plugin Registration:** Registrasikan `src/TunasRidean.ServiceQueue.Plugins/bin/Release/net462/TunasRidean.ServiceQueue.Plugins.dll` (gunakan ILMerge/Plugin Package `.nupkg` jika menyertakan `TunasRidean.ServiceQueue.Domain.dll`, atau `pac plugin init` package deployment) dan isi **Unsecure Configuration** dengan Base URL IDMS API.
 - **Recovery:** Jika import Managed gagal, Dataverse otomatis rollback transaksi import; untuk Local Host, hapus `data/servicequeue.db` dan restart untuk inisialisasi ulang.
 
 ## Monitoring and incidents
 
-- **Health & Sync Visibility:** Tab `IDMS Sync & Scheduled Jobs` di Admin Dashboard menampilkan jumlah antrian `PendingSync`/`Failed`, status simulasi IDMS, dan tombol trigger retry manual (`EP-008`).
+- **Health & Observability:** Endpoint `GET /health` melaporkan status konektivitas SQLite DB, status IDMS (`Healthy`/`Degraded`), jumlah `pendingIdmsSyncCount`, dan `correlationId` (`X-Correlation-Id` + `X-Response-Time-Ms` headers pada setiap response). Tab `IDMS Sync & Scheduled Jobs` di Admin Dashboard menampilkan detail sync & kontrol manual.
 - **Audit Trail:** Semua perubahan nopol (E4), transfer SA (E8), pembatalan, dan Gate Out tercatat pada `tr_queueauditlog`.
 - **Insiden IDMS Down (E7):** Sistem otomatis beralih ke mode lokal (`IsUnverified = true`, `PendingSync`); Security tetap dapat melayani check-in tanpa antrean fisik berhenti, lalu `IdmsRetrySyncJob` menyinkronkan ulang saat IDMS pulih.
 
